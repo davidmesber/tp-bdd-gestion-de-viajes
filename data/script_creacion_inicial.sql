@@ -18,7 +18,7 @@ GO
 --País
 CREATE TABLE [NULL_POINTERS].[Pais] (
     Pais_Id bigint IDENTITY(1,1) NOT NULL,
-    Pais_Nombre NVARCHAR(255),
+    Pais_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
@@ -26,15 +26,23 @@ GO
 CREATE TABLE [NULL_POINTERS].[Provincia] (
     Provincia_Id bigint IDENTITY(1,1) NOT NULL,
     Pais_Id bigint NOT NULL,
-    Provincia_Nombre NVARCHAR(255),
+    Provincia_Nombre NVARCHAR(255)
+) ON [PRIMARY];
+GO
+
+--Ciudad
+CREATE TABLE [NULL_POINTERS].[Ciudad] (
+    Ciudad_Id bigint IDENTITY(1,1) NOT NULL,
+    Provincia_Id bigint NOT NULL,
+    Ciudad_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Localidad
 CREATE TABLE [NULL_POINTERS].[Localidad] (
 	Localidad_Id bigint IDENTITY(1,1) NOT NULL,
-	Provincia_Id bigint	NOT NULL,
-    Localidad_Nombre NVARCHAR(255),
+	Ciudad_Id bigint NOT NULL,
+    Localidad_Nombre NVARCHAR(255)
 ) ON [PRIMARY]
 GO
 
@@ -99,6 +107,10 @@ ADD CONSTRAINT PK_Pais PRIMARY KEY (Pais_Id);
 ALTER TABLE [NULL_POINTERS].[Provincia]
 ADD CONSTRAINT PK_Provincia PRIMARY KEY (Provincia_Id);
 
+--Ciudad
+ALTER TABLE [NULL_POINTERS].[Ciudad]
+ADD CONSTRAINT PK_Ciudad PRIMARY KEY (Ciudad_Id);
+
 --Localidad
 ALTER TABLE [NULL_POINTERS].[Localidad]
 ADD CONSTRAINT PK_Localidad PRIMARY KEY (Localidad_Id);
@@ -112,7 +124,7 @@ ALTER TABLE [NULL_POINTERS].[Agencia]
 ADD CONSTRAINT PK_Agencia PRIMARY KEY (Agencia_Nro_Agencia);
 
 --Agente
-ALTER TABLE [NULL_POINTERS].[Agencia]
+ALTER TABLE [NULL_POINTERS].[Agente]
 ADD CONSTRAINT PK_Agente PRIMARY KEY (Agente_Legajo);
 
 --Cliente
@@ -130,10 +142,15 @@ ALTER TABLE [NULL_POINTERS].[Provincia]
 ADD CONSTRAINT FK_Provincia_Pais 
 FOREIGN KEY (Pais_Id) REFERENCES [NULL_POINTERS].[Pais](Pais_Id);
 
+--Ciudad
+ALTER TABLE [NULL_POINTERS].[Ciudad]
+ADD CONSTRAINT FK_Ciudad_Provincia 
+FOREIGN KEY (Provincia_Id) REFERENCES [NULL_POINTERS].[Provincia](Provincia_Id);
+
 --Localidad
 ALTER TABLE [NULL_POINTERS].[Localidad]
-ADD CONSTRAINT FK_Localidad_Provincia 
-FOREIGN KEY (Provincia_Id) REFERENCES [NULL_POINTERS].[Provincia](Provincia_Id);
+ADD CONSTRAINT FK_Localidad_Ciudad 
+FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
 
 --Direccion
 ALTER TABLE [NULL_POINTERS].[Direccion]
