@@ -607,7 +607,7 @@ BEGIN
     )
     
     SELECT DISTINCT 
-		m.Aeropuerto_Salida_Ciudad, 
+		m.Aeropuerto_Salida_Ciudad COLLATE Latin1_General_CI_AI, 
 		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
@@ -617,7 +617,7 @@ BEGIN
     UNION
     
     SELECT DISTINCT 
-		m.Aeropuerto_Llegada_Ciudad, 
+		m.Aeropuerto_Llegada_Ciudad COLLATE Latin1_General_CI_AI, 
 		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
@@ -627,7 +627,7 @@ BEGIN
 	UNION
 
 	SELECT DISTINCT 
-		m.Hospedaje_Ciudad, 
+		m.Hospedaje_Ciudad COLLATE Latin1_General_CI_AI, 
 		p.Pais_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
@@ -636,7 +636,9 @@ BEGIN
 	
 	UNION
 
-	SELECT DISTINCT m.Detalle_Solicitud_Ciudad, p.Pais_Id
+	SELECT DISTINCT 
+		m.Detalle_Solicitud_Ciudad COLLATE Latin1_General_CI_AI, 
+		p.Pais_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Ciudad] ciu 
 		ON ciu.Ciudad_Nombre = m.Detalle_Solicitud_Ciudad 
@@ -656,19 +658,19 @@ BEGIN
         Provincia_Nombre
     )
 
-	SELECT DISTINCT Agencia_Provincia
+	SELECT DISTINCT Agencia_Provincia COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Agencia_Provincia IS NOT NULL
     
     UNION
     
-    SELECT DISTINCT Agente_Provincia
+    SELECT DISTINCT Agente_Provincia COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Agente_Provincia IS NOT NULL
     
     UNION
     
-    SELECT DISTINCT Cliente_Provincia
+    SELECT DISTINCT Cliente_Provincia COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Cliente_Provincia IS NOT NULL;
 
@@ -686,31 +688,31 @@ BEGIN
     )
 
 	SELECT DISTINCT 
-		m.Agencia_Localidad, 
+		m.Agencia_Localidad COLLATE Latin1_General_CI_AI, 
 		pro.Provincia_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] pro
-		ON pro.Provincia_Nombre = m.Agencia_Provincia
+		ON pro.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Agencia_Provincia COLLATE Latin1_General_CI_AI
     WHERE m.Agencia_Localidad IS NOT NULL AND m.Agencia_Provincia IS NOT NULL
     
     UNION
     
     SELECT DISTINCT 
-		m.Agente_Localidad, 
+		m.Agente_Localidad COLLATE Latin1_General_CI_AI, 
 		prov.Provincia_Id
     FROM gd_esquema.Maestra m
     JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre = m.Agente_Provincia
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Agente_Provincia COLLATE Latin1_General_CI_AI
 	WHERE m.Agente_Localidad IS NOT NULL and m.Agente_Provincia IS NOT NULL
 
 	UNION
 
 	SELECT DISTINCT 
-		m.Cliente_Localidad, 
+		m.Cliente_Localidad COLLATE Latin1_General_CI_AI, 
 		prov.Provincia_Id
     FROM gd_esquema.Maestra m
     JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre = m.Cliente_Provincia
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Provincia COLLATE Latin1_General_CI_AI
 	WHERE m.Cliente_Localidad IS NOT NULL AND m.Cliente_Provincia IS NOT NULL
 END;
 GO
@@ -749,9 +751,10 @@ BEGIN
 		REPLACE(m.Agencia_Mail, ' ', '') AS Agencia_Mail
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre = m.Agencia_Provincia
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Agencia_Provincia COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Localidad] loc
-		ON loc.Localidad_Nombre = m.Agencia_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Agencia_Localidad COLLATE Latin1_General_CI_AI 
+			AND loc.Provincia_Id = prov.Provincia_Id
 	WHERE m.Agencia_Nro_Agencia IS NOT NULL
 END;
 GO
@@ -782,9 +785,10 @@ BEGIN
 		m.Cliente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre = m.Cliente_Provincia
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Provincia COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Localidad] loc
-		ON loc.Localidad_Nombre = m.Cliente_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Localidad COLLATE Latin1_General_CI_AI 
+			AND loc.Provincia_Id = prov.Provincia_Id
 	WHERE loc.Localidad_Id IS NOT NULL AND m.Cliente_Dni IS NOT NULL
 END;
 GO
@@ -819,9 +823,10 @@ BEGIN
 		m.Agente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre = m.Agente_Provincia
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Agente_Provincia COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Localidad] loc
-		ON loc.Localidad_Nombre = m.Agente_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Agente_Localidad COLLATE Latin1_General_CI_AI 
+			AND loc.Provincia_Id = prov.Provincia_Id
 	WHERE loc.Localidad_Id IS NOT NULL AND m.Agente_Dni IS NOT NULL 
 END;
 GO
@@ -847,7 +852,8 @@ BEGIN
 	JOIN [NULL_POINTERS].[Pais] P
 		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Salida_Pais COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Ciudad] C
-		ON C.Ciudad_Nombre = M.Aeropuerto_Salida_Ciudad AND C.Pais_Id = P.Pais_Id
+		ON C.Ciudad_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Salida_Ciudad COLLATE Latin1_General_CI_AI 
+			AND C.Pais_Id = P.Pais_Id
 	WHERE M.Aeropuerto_Salida_Codigo IS NOT NULL
 
 	UNION
@@ -860,7 +866,8 @@ BEGIN
 	JOIN [NULL_POINTERS].[Pais] P
 		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Llegada_Pais COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Ciudad] C
-		ON C.Ciudad_Nombre = M.Aeropuerto_Llegada_Ciudad AND C.Pais_Id = P.Pais_Id
+		ON C.Ciudad_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Llegada_Ciudad COLLATE Latin1_General_CI_AI 
+			AND C.Pais_Id = P.Pais_Id
 	WHERE M.Aeropuerto_Llegada_Codigo IS NOT NULL;
 
 END
