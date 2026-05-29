@@ -746,7 +746,7 @@ BEGIN
 		loc.Localidad_Id, 
 		m.Agencia_Direccion, 
 		m.Agencia_Telefono, 
-		m.Agencia_Mail
+		REPLACE(m.Agencia_Mail, ' ', '') AS Agencia_Mail
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Agencia_Provincia
@@ -778,7 +778,7 @@ BEGIN
 		m.Cliente_Dni, 
 		m.Cliente_Fecha_Nac, 
 		m.Cliente_Tel, 
-		m.Cliente_Mail, 
+		REPLACE(m.Cliente_Mail, ' ', '') AS Cliente_Mail,
 		m.Cliente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
@@ -815,7 +815,7 @@ BEGIN
 		m.Agente_Dni, 
 		m.Agente_Fecha_Nac, 
 		m.Agente_Telefono, 
-		m.Agente_Mail, 
+		REPLACE(m.Agente_Mail, ' ', '') AS Agente_Mail,
 		m.Agente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
@@ -901,7 +901,7 @@ BEGIN
 	SELECT DISTINCT
 		M.Proveedor_Nombre,
 		M.Proveedor_Telefono,
-		M.Proveedor_Mail
+		REPLACE(M.Proveedor_Mail, ' ', '') AS Proveedor_Mail --Elimina espacios en blanco dentro del campo Mail
 	FROM gd_esquema.Maestra M
 	WHERE M.Proveedor_Nombre IS NOT NULL
 		AND M.Proveedor_Telefono IS NOT NULL
@@ -975,7 +975,7 @@ BEGIN
 	JOIN [NULL_POINTERS].[Proveedor] P
 		ON P.Proveedor_Nombre = M.Proveedor_Nombre
 		AND P.Proveedor_Telefono = M.Proveedor_Telefono
-		AND P.Proveedor_Mail = M.Proveedor_Mail
+		AND P.Proveedor_Mail = REPLACE(M.Proveedor_Mail, ' ', '')
 
 	WHERE M.Excursion_Nombre IS NOT NULL
 
