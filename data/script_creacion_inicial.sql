@@ -125,7 +125,7 @@ CREATE TABLE [NULL_POINTERS].[Vuelo] (
 	Vuelo_Horario_Salida NVARCHAR(50) NOT NULL,
 	Vuelo_Fecha_Llegada DATE NOT NULL,
 	Vuelo_Horario_Llegada NVARCHAR(50) NOT NULL,
-	Vuelo_Duracion BIGINT, --VER!! Se guarda como dato o se debería calcular?
+	Vuelo_Duracion BIGINT,
 	Vuelo_Precio DECIMAL,
 	Vuelo_Incluye_Carry BIT,
 	Vuelo_Incluye_Valija BIT
@@ -179,7 +179,7 @@ CREATE TABLE [NULL_POINTERS].[Solicitud] (
 	Solicitud_Nro_Solicitud BIGINT NOT NULL,
 	Cliente_Id BIGINT NOT NULL,
 	Agente_Legajo BIGINT NOT NULL,
-	Solicitud_Fecha_Solicitud DATE, --VER!!!
+	Solicitud_Fecha_Solicitud DATE,
 	Solicitud_Fecha_Inicio_Tentativa DATE NOT NULL,
 	Solicitud_Fecha_Fin_Tentativa DATE NOT NULL,
 	Solicitud_Cant_Pax BIGINT NOT NULL,
@@ -795,7 +795,7 @@ GO
 
 --Aeropuerto
 GO
-CREATE PROCEDURE Migrar_Aeropuerto
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aeropuerto]
 AS
 BEGIN
 
@@ -831,7 +831,7 @@ GO
 
 --Alianza
 GO
-CREATE PROCEDURE Migrar_Alianza
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Alianza]
 AS
 BEGIN
 
@@ -850,7 +850,7 @@ GO
 
 --Proveedor
 GO
-CREATE PROCEDURE Migrar_Proveedor
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Proveedor]
 AS
 BEGIN
 
@@ -875,7 +875,7 @@ GO
 
 --Aerolinea
 GO
-CREATE PROCEDURE Migrar_Aerolinea
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aerolinea]
 AS
 BEGIN
 
@@ -911,7 +911,7 @@ GO
 
 --Excursion
 GO
-CREATE PROCEDURE Migrar_Excursion
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Excursion]
 AS
 BEGIN
 
@@ -947,7 +947,7 @@ GO
 
 --Hospedaje
 GO
-CREATE PROCEDURE Migrar_Hospedaje
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Hospedaje]
 AS
 BEGIN
 
@@ -979,7 +979,7 @@ GO
 
 --Habitacion
 GO
-CREATE PROCEDURE Migrar_Habitacion
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Habitacion]
 AS
 BEGIN
 
@@ -1009,7 +1009,7 @@ GO
 
 --Vuelo
 GO
-CREATE PROCEDURE Migrar_Vuelo
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Vuelo]
 AS
 BEGIN
 
@@ -1065,7 +1065,7 @@ GO
 
 --Solicitud
 GO
-CREATE PROCEDURE Migrar_Solicitud
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Solicitud]
 AS
 BEGIN
 
@@ -1108,7 +1108,7 @@ GO
 
 --Aeropuerto
 GO
-CREATE PROCEDURE Migrar_Aeropuerto
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aeropuerto]
 AS
 BEGIN
 
@@ -1144,7 +1144,7 @@ GO
 
 --Alianza
 GO
-CREATE PROCEDURE Migrar_Alianza
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Alianza]
 AS
 BEGIN
 
@@ -1163,7 +1163,7 @@ GO
 
 --Proveedor
 GO
-CREATE PROCEDURE Migrar_Proveedor
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Proveedor]
 AS
 BEGIN
 
@@ -1188,7 +1188,7 @@ GO
 
 --Aerolinea
 GO
-CREATE PROCEDURE Migrar_Aerolinea
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aerolinea]
 AS
 BEGIN
 
@@ -1224,7 +1224,7 @@ GO
 
 --Excursion
 GO
-CREATE PROCEDURE Migrar_Excursion
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Excursion]
 AS
 BEGIN
 
@@ -1260,7 +1260,7 @@ GO
 
 --Hospedaje
 GO
-CREATE PROCEDURE Migrar_Hospedaje
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Hospedaje]
 AS
 BEGIN
 
@@ -1292,7 +1292,7 @@ GO
 
 --Habitacion
 GO
-CREATE PROCEDURE Migrar_Habitacion
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Habitacion]
 AS
 BEGIN
 
@@ -1322,7 +1322,7 @@ GO
 
 --Vuelo
 GO
-CREATE PROCEDURE Migrar_Vuelo
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Vuelo]
 AS
 BEGIN
 
@@ -1378,7 +1378,7 @@ GO
 
 --Solicitud
 GO
-CREATE PROCEDURE Migrar_Solicitud
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Solicitud]
 AS
 BEGIN
 
