@@ -606,7 +606,9 @@ BEGIN
 		Pais_Id
     )
     
-    SELECT DISTINCT m.Aeropuerto_Salida_Ciudad, p.Pais_Id 
+    SELECT DISTINCT 
+		m.Aeropuerto_Salida_Ciudad, 
+		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
 		ON p.Pais_Nombre = m.Aeropuerto_Salida_Pais
@@ -614,7 +616,9 @@ BEGIN
     
     UNION
     
-    SELECT DISTINCT m.Aeropuerto_Llegada_Ciudad, p.Pais_Id 
+    SELECT DISTINCT 
+		m.Aeropuerto_Llegada_Ciudad, 
+		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
 		ON p.Pais_Nombre = m.Aeropuerto_Llegada_Pais 
@@ -622,7 +626,9 @@ BEGIN
 
 	UNION
 
-	SELECT DISTINCT m.Hospedaje_Ciudad, p.Pais_Id
+	SELECT DISTINCT 
+		m.Hospedaje_Ciudad, 
+		p.Pais_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
 		ON p.Pais_Nombre = m.Hospedaje_Pais
@@ -679,7 +685,9 @@ BEGIN
 		Provincia_Id
     )
 
-	SELECT DISTINCT m.Agencia_Localidad, pro.Provincia_Id
+	SELECT DISTINCT 
+		m.Agencia_Localidad, 
+		pro.Provincia_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] pro
 		ON pro.Provincia_Nombre = m.Agencia_Provincia
@@ -687,7 +695,9 @@ BEGIN
     
     UNION
     
-    SELECT DISTINCT m.Agente_Localidad, prov.Provincia_Id
+    SELECT DISTINCT 
+		m.Agente_Localidad, 
+		prov.Provincia_Id
     FROM gd_esquema.Maestra m
     JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Agente_Provincia
@@ -695,7 +705,9 @@ BEGIN
 
 	UNION
 
-	SELECT DISTINCT m.Cliente_Localidad, prov.Provincia_Id
+	SELECT DISTINCT 
+		m.Cliente_Localidad, 
+		prov.Provincia_Id
     FROM gd_esquema.Maestra m
     JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Cliente_Provincia
@@ -729,7 +741,12 @@ BEGIN
 		Agencia_Mail
     )
 
-	SELECT DISTINCT m.Agencia_Nro_Agencia, loc.Localidad_Id, m.Agencia_Direccion, m.Agencia_Telefono, m.Agencia_Mail
+	SELECT DISTINCT 
+		m.Agencia_Nro_Agencia, 
+		loc.Localidad_Id, 
+		m.Agencia_Direccion, 
+		m.Agencia_Telefono, 
+		m.Agencia_Mail
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Agencia_Provincia
@@ -754,8 +771,15 @@ BEGIN
 		Cliente_Direccion
     )
 
-	SELECT DISTINCT loc.Localidad_Id, m.Cliente_Nombre, m.Cliente_Apellido, m.Cliente_Dni, 
-		m.Cliente_Fecha_Nac, m.Cliente_Tel, m.Cliente_Mail, m.Cliente_Direccion
+	SELECT DISTINCT 
+		loc.Localidad_Id, 
+		m.Cliente_Nombre, 
+		m.Cliente_Apellido, 
+		m.Cliente_Dni, 
+		m.Cliente_Fecha_Nac, 
+		m.Cliente_Tel, 
+		m.Cliente_Mail, 
+		m.Cliente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Cliente_Provincia
@@ -782,8 +806,17 @@ BEGIN
 		Agente_Direccion
     )
 
-	SELECT DISTINCT m.Agente_Legajo, m.Agencia_Nro_Agencia, loc.Localidad_Id, m.Agente_Nombre, m.Agente_Apellido, 
-		m.Agente_Dni, m.Agente_Fecha_Nac, m.Agente_Telefono, m.Agente_Mail, m.Agente_Direccion
+	SELECT DISTINCT 
+		m.Agente_Legajo, 
+		m.Agencia_Nro_Agencia, 
+		loc.Localidad_Id, 
+		m.Agente_Nombre, 
+		m.Agente_Apellido, 
+		m.Agente_Dni, 
+		m.Agente_Fecha_Nac, 
+		m.Agente_Telefono, 
+		m.Agente_Mail, 
+		m.Agente_Direccion
 	FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Provincia] prov
 		ON prov.Provincia_Nombre = m.Agente_Provincia
@@ -808,7 +841,7 @@ BEGIN
 
 	SELECT DISTINCT
 		M.Aeropuerto_Salida_Codigo,
-		C.Id,
+		C.Ciudad_Id, --Arreglar
 		M.Aeropuerto_Salida_Descripcion
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Ciudad] C
@@ -819,7 +852,7 @@ BEGIN
 
 	SELECT DISTINCT
 		M.Aeropuerto_Llegada_Codigo,
-		C.Id,
+		C.Ciudad_Id,
 		M.Aeropuerto_Llegada_Descripcion
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Ciudad] C
@@ -841,9 +874,9 @@ BEGIN
 	)
 
 	SELECT DISTINCT
-		M.AerolineaAlianza
+		M.Aerolinea_Alianza
 	FROM gd_esquema.Maestra M
-	WHERE M.AerolineaAlianza IS NOT NULL
+	WHERE M.Aerolinea_Alianza IS NOT NULL
 
 END
 GO
@@ -899,12 +932,12 @@ BEGIN
 		ON P.Pais_Nombre = M.Aerolinea_Pais
 
 	JOIN [NULL_POINTERS].[Alianza] A
-		ON A.Alianza_Nombre = M.AerolineaAlianza
+		ON A.Alianza_Nombre = M.Aerolinea_Alianza
 
 	WHERE M.Aerolinea_Codigo IS NOT NULL
 		AND M.Aerolinea_Nombre IS NOT NULL
 		AND M.Aerolinea_Pais IS NOT NULL
-		AND M.AerolineaAlianza IS NOT NULL
+		AND M.Aerolinea_Alianza IS NOT NULL
 
 END
 GO
@@ -1154,9 +1187,9 @@ BEGIN
 	)
 
 	SELECT DISTINCT
-		M.AerolineaAlianza
+		M.Aerolinea_Alianza
 	FROM gd_esquema.Maestra M
-	WHERE M.AerolineaAlianza IS NOT NULL
+	WHERE M.Aerolinea_Alianza IS NOT NULL
 
 END
 GO
@@ -1212,12 +1245,12 @@ BEGIN
 		ON P.Pais_Nombre = M.Aerolinea_Pais
 
 	JOIN [NULL_POINTERS].[Alianza] A
-		ON A.Alianza_Nombre = M.AerolineaAlianza
+		ON A.Alianza_Nombre = M.Aerolinea_Alianza
 
 	WHERE M.Aerolinea_Codigo IS NOT NULL
 		AND M.Aerolinea_Nombre IS NOT NULL
 		AND M.Aerolinea_Pais IS NOT NULL
-		AND M.AerolineaAlianza IS NOT NULL
+		AND M.Aerolinea_Alianza IS NOT NULL
 
 END
 GO
