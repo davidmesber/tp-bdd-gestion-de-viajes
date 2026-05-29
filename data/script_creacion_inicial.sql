@@ -854,7 +854,7 @@ BEGIN
 
 	SELECT DISTINCT
 		M.Aeropuerto_Llegada_Codigo,
-		C.Id,
+		C.Ciudad_Id,
 		M.Aeropuerto_Llegada_Descripcion
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Pais] P
