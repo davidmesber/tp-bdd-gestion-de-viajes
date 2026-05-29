@@ -571,25 +571,25 @@ BEGIN
         Pais_Nombre
     )
 
-    SELECT DISTINCT Aerolinea_Pais
+    SELECT DISTINCT Aerolinea_Pais COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Aerolinea_Pais IS NOT NULL
     
     UNION
     
-    SELECT DISTINCT Aeropuerto_Salida_Pais
+    SELECT DISTINCT Aeropuerto_Salida_Pais COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Aeropuerto_Salida_Pais IS NOT NULL
 
 	UNION
 
-	SELECT DISTINCT Aeropuerto_Llegada_Pais
+	SELECT DISTINCT Aeropuerto_Llegada_Pais COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Aeropuerto_Llegada_Pais IS NOT NULL
     
     UNION
     
-    SELECT DISTINCT Hospedaje_Pais
+    SELECT DISTINCT Hospedaje_Pais COLLATE Latin1_General_CI_AI
     FROM gd_esquema.Maestra
     WHERE Hospedaje_Pais IS NOT NULL;
 
@@ -611,7 +611,7 @@ BEGIN
 		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
-		ON p.Pais_Nombre = m.Aeropuerto_Salida_Pais
+		ON p.Pais_Nombre COLLATE Latin1_General_CI_AI = m.Aeropuerto_Salida_Pais COLLATE Latin1_General_CI_AI
     WHERE m.Aeropuerto_Salida_Ciudad IS NOT NULL AND m.Aeropuerto_Salida_Pais IS NOT NULL
     
     UNION
@@ -621,7 +621,7 @@ BEGIN
 		p.Pais_Id 
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
-		ON p.Pais_Nombre = m.Aeropuerto_Llegada_Pais 
+		ON p.Pais_Nombre COLLATE Latin1_General_CI_AI = m.Aeropuerto_Llegada_Pais COLLATE Latin1_General_CI_AI
     WHERE m.Aeropuerto_Llegada_Ciudad IS NOT NULL AND m.Aeropuerto_Llegada_Pais IS NOT NULL
 
 	UNION
@@ -631,7 +631,7 @@ BEGIN
 		p.Pais_Id
     FROM gd_esquema.Maestra m
 	JOIN [NULL_POINTERS].[Pais] p
-		ON p.Pais_Nombre = m.Hospedaje_Pais
+		ON p.Pais_Nombre COLLATE Latin1_General_CI_AI = m.Hospedaje_Pais COLLATE Latin1_General_CI_AI
 	WHERE m.Hospedaje_Ciudad IS NOT NULL AND m.Hospedaje_Pais IS NOT NULL
 	
 	UNION
@@ -845,7 +845,7 @@ BEGIN
 		M.Aeropuerto_Salida_Descripcion
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Pais] P
-		ON P.Pais_Nombre = M.Aeropuerto_Salida_Pais
+		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Salida_Pais COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Ciudad] C
 		ON C.Ciudad_Nombre = M.Aeropuerto_Salida_Ciudad AND C.Pais_Id = P.Pais_Id
 	WHERE M.Aeropuerto_Salida_Codigo IS NOT NULL
@@ -858,7 +858,7 @@ BEGIN
 		M.Aeropuerto_Llegada_Descripcion
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Pais] P
-		ON P.Pais_Nombre = M.Aeropuerto_Llegada_Pais 
+		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Aeropuerto_Llegada_Pais COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Ciudad] C
 		ON C.Ciudad_Nombre = M.Aeropuerto_Llegada_Ciudad AND C.Pais_Id = P.Pais_Id
 	WHERE M.Aeropuerto_Llegada_Codigo IS NOT NULL;
@@ -933,7 +933,7 @@ BEGIN
 	FROM gd_esquema.Maestra M
 
 	JOIN [NULL_POINTERS].[Pais] P
-		ON P.Pais_Nombre = M.Aerolinea_Pais
+		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Aerolinea_Pais COLLATE Latin1_General_CI_AI
 
 	JOIN [NULL_POINTERS].[Alianza] A
 		ON A.Alianza_Nombre = M.Aerolinea_Alianza
