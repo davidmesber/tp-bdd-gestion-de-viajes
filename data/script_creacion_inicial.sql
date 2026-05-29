@@ -188,6 +188,7 @@ CREATE TABLE [NULL_POINTERS].[Solicitud] (
 ) ON [PRIMARY];
 GO 
 
+--Detalle_Solicitud
 CREATE TABLE [NULL_POINTERS].[Detalle_Solicitud](
 	Solicitud_Nro_Solicitud BIGINT NOT NULL,
 	Ciudad_Id BIGINT NOT NULL,
@@ -196,12 +197,14 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Solicitud](
 ) ON [PRIMARY]
 GO
 
+--Estado_Propuesta
 CREATE TABLE [NULL_POINTERS].[Estado_Propuesta](
 	Estado_Propuesta_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Estado_Propuesta_Descripcion NVARCHAR(255)
 ) ON [PRIMARY]
 GO
 
+--Propuesta
 CREATE TABLE [NULL_POINTERS].[Propuesta](
 	Propuesta_Nro_Propuesta BIGINT NOT NULL,
 	Solicitud_Nro_Solicitud	BIGINT NOT NULL,
@@ -217,6 +220,7 @@ CREATE TABLE [NULL_POINTERS].[Propuesta](
 ) ON [PRIMARY]
 GO
 
+--Detalle_Propuesta_Vuelo
 CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
 	Propuesta_Nro_Propuesta BIGINT NOT NULL,
 	Vuelo_Codigo VARCHAR(10) NOT NULL,
@@ -226,6 +230,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
 ) ON [PRIMARY]
 GO
 
+--Detalle_Propuesta_Hospedaje
 CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje](
 	Propuesta_Nro_Propuesta BIGINT NOT NULL,
 	Habitacion_Id BIGINT NOT NULL,
@@ -237,12 +242,14 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje](
 ) ON [PRIMARY]
 GO
 
+--Canal_Venta
 CREATE TABLE [NULL_POINTERS].[Canal_Venta](
 	Canal_Venta_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Canal_Venta_Descripcion NVARCHAR(255)
 ) ON [PRIMARY]
 GO
 
+--Venta
 CREATE TABLE [NULL_POINTERS].[Venta](
 	Venta_Nro_Venta BIGINT NOT NULL,
 	Canal_Venta_Id BIGINT NOT NULL,
@@ -256,12 +263,14 @@ CREATE TABLE [NULL_POINTERS].[Venta](
 ) ON [PRIMARY]
 GO
 
+--Venta_Propuesta
 CREATE TABLE [NULL_POINTERS].[Venta_Propuesta](
 	Venta_Nro_Venta BIGINT NOT NULL,
 	Propuesta_Nro_Propuesta	BIGINT NOT NULL
 ) ON [PRIMARY]
 GO
 
+--Encuesta
 CREATE TABLE [NULL_POINTERS].[Encuesta](
 	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
 	Cliente_Id BIGINT NOT NULL,
@@ -271,12 +280,14 @@ CREATE TABLE [NULL_POINTERS].[Encuesta](
 ) ON [PRIMARY]
 GO
 
+--Aspecto
 CREATE TABLE [NULL_POINTERS].[Aspecto](
 	Aspecto_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Aspecto_Aspecto NVARCHAR(255)
 ) ON [PRIMARY]
 GO
 
+--Detalle_Encuesta
 CREATE TABLE [NULL_POINTERS].[Detalle_Encuesta](
 	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
 	Aspecto_Id BIGINT NOT NULL,
@@ -1144,6 +1155,29 @@ BEGIN
 
 END
 GO
+
+--Detalle_Solicitud
+
+--Estado_Propuesta
+
+--Propuesta
+
+--Detalle_Propuesta_Vuelo
+
+--Detalle_Propuesta_Hospedaje
+
+--Canal_Venta
+
+--Venta
+
+--Venta_Propuesta
+
+--Encuesta
+
+--Aspecto
+
+--Detalle_Encuesta
+
 
 -------------------- Ejecución de Procedures ---------------------------
 
