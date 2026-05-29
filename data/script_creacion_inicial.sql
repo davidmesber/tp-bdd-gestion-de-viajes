@@ -196,6 +196,101 @@ CREATE TABLE [NULL_POINTERS].[Solicitud] (
 ) ON [PRIMARY];
 GO 
 
+CREATE TABLE [NULL_POINTERS].[Detalle_Solicitud](
+	[Detalle_Solicitud_Ciudad]				[NVARCHAR](255) IDENTITY(1,1) NOT NULL,
+	[Solicitud_Nro_Solicitud]				[BIGINT] NOT NULL,
+	[Detalle_Solicitud_Cant_Dias_Aprox]		[INT],
+	[Detalle_Solicitud_Observaciones]		[NVARCHAR](MAX)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Estado_Propuesta](
+	[Estado_Propuesta_id]				[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Estado_Propuesta_Descripcion]		[NVARCHAR](255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Propuesta](
+	[Propuesta_Nro_Propuesta]		[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Estado_Propuesta_Id]			[BIGINT] NOT NULL,
+	[Solicitud_Nro_Solicitud]		[BIGINT] NOT NULL,
+	[Agente_Legajo]					[BIGINT] NOT NULL,
+	[Propuesta_Fecha_Emision]		[DATE],
+	[Propuesta_Vigencia_Hasta]		[DATE],
+	[Propuesta_Fecha_Desde]			[DATE],
+	[Propuesta_Fecha_Hasta]			[DATE],
+	[Propuesta_Subtotal]			[Decimal](18,2),
+	[Propuesta_Descuento]			[Decimal](18,2),
+	[Propuesta_Importe_Total]		[Decimal](18,2),
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
+	[Propuesta_Nro_Propuesta]					[BIGINT] NOT NULL,
+	[Vuelo_Codigo]								[VARCHAR](10) NOT NULL,
+	[Detalle_Propuesta_Vuelo_Cant_Pasajes]		[INT],
+	[Detalle_Propuesta_Vuelo_Precio]			[DECIMAL](18,2),
+	[Detalle_Propuesta_Vuelo_Subtotal]			[DECIMAL](18,2)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje](
+	[Propuesta_Nro_Propuesta]						[BIGINT] NOT NULL,
+	[Habitacion_Id]									[BIGINT] NOT NULL,
+	[Detalle_Propuesta_Hospedaje_Fecha_Desde]		[DATE],
+	[Detalle_Propuesta_Hospedaje_Fecha_Hasta]		[DATE],
+	[Detalle_Propuesta_Hospedaje_Cant]				[INT],
+	[Detalle_Propuesta_Hospedaje_Precio]			[DECIMAL](18,2),
+	[Detalle_Propuesta_Hospedaje_Subtotal]			[DECIMAL](18,2)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Canal_Venta](
+	[Canal_Venta_id]				[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Canal_Venta_Descripcion]		[NVARCHAR](255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Venta](
+	[Venta_Nro_Venta]			[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Canal_Venta_Id]			[BIGINT] NOT NULL,
+	[Medio_Pago_Id]				[BIGINT] NOT NULL,
+	[Cliente_Id]				[BIGINT] NOT NULL,
+	[Agente_Legajo]				[BIGINT] NOT NULL,
+	[Venta_Fecha_Venta]			[DATE],
+	[Venta_Subtotal]			[DECIMAL],     
+	[Venta_Descuento]			[DECIMAL],     
+	[Venta_Importe_Total]		[DECIMAL]    
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Venta_Propuesta](
+	[Venta_Nro_Venta]				[BIGINT] NOT NULL,
+	[Propuesta_Nro_Propuesta]		[BIGINT] NOT NULL
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Encuesta](
+	[Encuesta_Codigo_Encuesta]			[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Cliente_Id]						[BIGINT] NOT NULL,
+	[Agente_Legajo]						[BIGINT] NOT NULL,
+	[Encuesta_Fecha_Encuesta]			[DATE],
+	[Encuesta_Comentarios]				[NVARCHAR](MAX)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Aspecto](
+	[Aspecto_Id]			[BIGINT] IDENTITY(1,1) NOT NULL,
+	[Aspecto_Aspecto]		[NVARCHAR](255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Encuesta](
+	[Encuesta_Codigo_Encuesta]			[BIGINT] NOT NULL,
+	[Aspecto_Id]						[BIGINT] NOT NULL
+) ON [PRIMARY]
+GO
+
 -------------------- Creación de Primary Keys (PK) ---------------------------
 
 --Pais
@@ -269,6 +364,35 @@ ADD CONSTRAINT PK_Excursion PRIMARY KEY (Excursion_Id);
 --Solicitud
 ALTER TABLE [NULL_POINTERS].[Solicitud]
 ADD CONSTRAINT PK_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud);
+
+--Detalle_Solicitud
+ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
+ADD CONSTRAINT PK_Detalle_Solicitud PRIMARY KEY (Detalle_Solicitud_Ciudad);
+
+--Estado_Propuesta
+ALTER TABLE [NULL_POINTERS].[Estado_Propuesta]
+ADD CONSTRAINT PK_Estado_Propuesta PRIMARY KEY (Estado_Propuesta_Id);
+
+--Propuesta
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta);
+
+--Canal_Venta
+ALTER TABLE [NULL_POINTERS].[Canal_Venta]
+ADD CONSTRAINT PK_Canal_Venta PRIMARY KEY (Canal_Venta_Id); 
+
+--Venta
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta);
+
+--Encuesta
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT PK_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta);
+
+--Aspecto
+ALTER TABLE [NULL_POINTERS].[Aspecto]
+ADD CONSTRAINT PK_Aspecto PRIMARY KEY (Aspecto_Id);
+
 
 -------------------- Creación de Foreign Keys (FK) ---------------------------
 
@@ -361,3 +485,83 @@ FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente](Cliente_Id);
 ALTER TABLE [NULL_POINTERS].[Solicitud]
 ADD CONSTRAINT FK_Solicitud_Agente
 FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
+
+--Detalle_Solicitud
+ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
+ADD CONSTRAINT FK_Detalle_Solicitud_Solicitud
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
+
+--Propuesta
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Estado_Propuesta
+FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[Estado_Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Solicitud
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
+
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+--Detalle_Propuesta_Vuelo
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Vuelo
+FOREIGN KEY (Vuelo_Codigo) REFERENCES [NULL_POINTERS].[Vuelo]
+
+--Detalle_Propuesta_Hospedaje
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Habitacion
+FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion]
+
+--Venta
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Canal_Venta
+FOREIGN KEY (Canal_Venta_Id) REFERENCES [NULL_POINTERS].[Canal_Venta]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Medio_Pago
+FOREIGN KEY (Medio_Pago_Id) REFERENCES [NULL_POINTERS].[Medio_Pago]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Cliente
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+
+--Venta_Propuesta
+ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
+ADD CONSTRAINT FK_Venta_Propuesta_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
+ADD CONSTRAINT FK_Venta_Propuesta_Venta
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+
+--Encuesta
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT FK_Encuesta_Cliente
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT FK_Encuesta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+--Detalle_Encuesta
+ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
+ADD CONSTRAINT FK_Detalle_Encuesta_Encuesta
+FOREIGN KEY (Encuesta_Codigo_Encuesta) REFERENCES [NULL_POINTERS].[Encuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
+ADD CONSTRAINT FK_Detalle_Encuesta_Aspecto
+FOREIGN KEY (Aspecto_Id) REFERENCES [NULL_POINTERS].[Aspecto]
