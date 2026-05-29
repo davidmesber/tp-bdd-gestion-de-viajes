@@ -22,71 +22,65 @@ CREATE TABLE [NULL_POINTERS].[Pais] (
 ) ON [PRIMARY];
 GO
 
---Provincia
-CREATE TABLE [NULL_POINTERS].[Provincia] (
-    Provincia_Id bigint IDENTITY(1,1) NOT NULL,
-    Pais_Id bigint NOT NULL,
-    Provincia_Nombre NVARCHAR(255)
-) ON [PRIMARY];
-GO
-
 --Ciudad
 CREATE TABLE [NULL_POINTERS].[Ciudad] (
     Ciudad_Id bigint IDENTITY(1,1) NOT NULL,
-    Provincia_Id bigint NOT NULL,
+    Pais_Id bigint,
     Ciudad_Nombre NVARCHAR(255)
+) ON [PRIMARY];
+GO
+
+--Provincia
+CREATE TABLE [NULL_POINTERS].[Provincia] (
+    Provincia_Id bigint IDENTITY(1,1) NOT NULL,
+    Provincia_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Localidad
 CREATE TABLE [NULL_POINTERS].[Localidad] (
 	Localidad_Id bigint IDENTITY(1,1) NOT NULL,
-	Ciudad_Id bigint NOT NULL,
+	Provincia_Id bigint,
     Localidad_Nombre NVARCHAR(255)
-) ON [PRIMARY];
-GO
-
---Dirección
-CREATE TABLE [NULL_POINTERS].[Direccion] (
-	Direccion_Id bigint IDENTITY(1,1) NOT NULL,
-	Localidad_Id bigint	NOT NULL,
-    Direccion_Detalle NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Agencia
 CREATE TABLE [NULL_POINTERS].[Agencia] (
 	Agencia_Nro_Agencia bigint NOT NULL,
-	Direccion_Id bigint NOT NULL,
+	Localidad_Id bigint NOT NULL,
 	Agencia_Telefono NVARCHAR(255),
-	Agencia_Mail NVARCHAR(255)
+	Agencia_Mail NVARCHAR(255),
+	Agencia_Direccion NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Agente
 CREATE TABLE [NULL_POINTERS].[Agente] (
 	Agente_Legajo bigint NOT NULL,
-	Direccion_Id bigint	NOT NULL,
 	Agencia_Nro_Agencia bigint NOT NULL,
+	Localidad_Id bigint NOT NULL,
 	Agente_Nombre NVARCHAR(255),
 	Agente_Apellido NVARCHAR(255),
 	Agente_Dni NVARCHAR(255),
 	Agente_Fecha_Nac date,
 	Agente_Telefono NVARCHAR(255),
-	Agente_Mail NVARCHAR(255)
+	Agente_Mail NVARCHAR(255),
+	Agente_Direccion NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Cliente
 CREATE TABLE [NULL_POINTERS].[Cliente] (
 	Cliente_Id bigint IDENTITY(1,1) NOT NULL,
-	Direccion_Id bigint	NOT NULL,
+	Localidad_Id bigint NOT NULL,
 	Cliente_Nombre NVARCHAR(255),
 	Cliente_Apellido NVARCHAR(255),
 	Cliente_Dni NVARCHAR(255),
 	Cliente_Fecha_Nac date,
-	Cliente_Telefono NVARCHAR(255),
-	Cliente_Mail NVARCHAR(255)
+	Cliente_Tel NVARCHAR(255),
+	Cliente_Mail NVARCHAR(255),
+	Cliente_Direccion NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
@@ -143,8 +137,8 @@ GO
 --Hospedaje
 CREATE TABLE [NULL_POINTERS].[Hospedaje] (
 	Hospedaje_Id bigint IDENTITY(1,1) NOT NULL,
-	Direccion_Id bigint NOT NULL,
 	Hospedaje_Nombre NVARCHAR(255) NOT NULL,
+	Hospedaje_Direccion NVARCHAR(255),
 	Hospedaje_Incluye_Desayuno bit NOT NULL,
 	Hospedaje_Check_In NVARCHAR(50) NOT NULL,
 	Hospedaje_Check_Out NVARCHAR(50) NOT NULL
@@ -214,10 +208,6 @@ ADD CONSTRAINT PK_Ciudad PRIMARY KEY (Ciudad_Id);
 ALTER TABLE [NULL_POINTERS].[Localidad]
 ADD CONSTRAINT PK_Localidad PRIMARY KEY (Localidad_Id);
 
---Dirección
-ALTER TABLE [NULL_POINTERS].[Direccion]
-ADD CONSTRAINT PK_Direccion PRIMARY KEY (Direccion_Id);
-
 --Agencia
 ALTER TABLE [NULL_POINTERS].[Agencia]
 ADD CONSTRAINT PK_Agencia PRIMARY KEY (Agencia_Nro_Agencia);
@@ -272,35 +262,26 @@ ADD CONSTRAINT PK_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud);
 
 -------------------- Creación de Foreign Keys (FK) ---------------------------
 
---Provincia
-ALTER TABLE [NULL_POINTERS].[Provincia]
-ADD CONSTRAINT FK_Provincia_Pais 
-FOREIGN KEY (Pais_Id) REFERENCES [NULL_POINTERS].[Pais](Pais_Id);
-
 --Ciudad
 ALTER TABLE [NULL_POINTERS].[Ciudad]
-ADD CONSTRAINT FK_Ciudad_Provincia 
-FOREIGN KEY (Provincia_Id) REFERENCES [NULL_POINTERS].[Provincia](Provincia_Id);
+ADD CONSTRAINT FK_Ciudad_Pais 
+FOREIGN KEY (Pais_Id) REFERENCES [NULL_POINTERS].[Pais](Pais_Id);
 
 --Localidad
 ALTER TABLE [NULL_POINTERS].[Localidad]
-ADD CONSTRAINT FK_Localidad_Ciudad 
-FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
+ADD CONSTRAINT FK_Localidad_Provincia 
+FOREIGN KEY (Provincia_Id) REFERENCES [NULL_POINTERS].[Provincia](Provincia_Id);
 
---Direccion
-ALTER TABLE [NULL_POINTERS].[Direccion]
-ADD CONSTRAINT FK_Direccion_Localidad 
-FOREIGN KEY (Localidad_Id) REFERENCES [NULL_POINTERS].[Localidad](Localidad_Id);
 
 --Agencia
 ALTER TABLE [NULL_POINTERS].[Agencia]
-ADD CONSTRAINT FK_Agencia_Direccion 
-FOREIGN KEY (Direccion_Id) REFERENCES [NULL_POINTERS].[Direccion](Direccion_Id);
+ADD CONSTRAINT FK_Agencia_Localidad 
+FOREIGN KEY (Localidad_Id) REFERENCES [NULL_POINTERS].[Localidad](Localidad_Id);
 
 --Agente
 ALTER TABLE [NULL_POINTERS].[Agente]
-ADD CONSTRAINT FK_Agente_Direccion 
-FOREIGN KEY (Direccion_Id) REFERENCES [NULL_POINTERS].[Direccion](Direccion_Id);
+ADD CONSTRAINT FK_Agente_Localidad 
+FOREIGN KEY (Localidad_Id) REFERENCES [NULL_POINTERS].[Localidad](Localidad_Id);
 
 ALTER TABLE [NULL_POINTERS].[Agente]
 ADD CONSTRAINT FK_Agente_Agencia 
@@ -308,8 +289,8 @@ FOREIGN KEY (Agencia_Nro_Agencia) REFERENCES [NULL_POINTERS].[Agencia](Agencia_N
 
 --Cliente
 ALTER TABLE [NULL_POINTERS].[Cliente]
-ADD CONSTRAINT FK_Cliente_Direccion 
-FOREIGN KEY (Direccion_Id) REFERENCES [NULL_POINTERS].[Direccion](Direccion_Id);
+ADD CONSTRAINT FK_Cliente_Localidad 
+FOREIGN KEY (Localidad_Id) REFERENCES [NULL_POINTERS].[Localidad](Localidad_Id);
 
 -- Aeropuerto
 ALTER TABLE [NULL_POINTERS].[Aeropuerto]
@@ -338,11 +319,6 @@ ALTER TABLE [NULL_POINTERS].[Vuelo]
 ADD CONSTRAINT FK_Vuelo_Aeropuerto_Llegada
 FOREIGN KEY (Aeropuerto_Llegada_Codigo) REFERENCES [NULL_POINTERS].[Aeropuerto](Aeropuerto_Codigo);
 
--- Hospedaje
-ALTER TABLE [NULL_POINTERS].[Hospedaje]
-ADD CONSTRAINT FK_Hospedaje_Direccion
-FOREIGN KEY (Direccion_Id) REFERENCES [NULL_POINTERS].[Direccion](Direccion_Id);
-
 -- Habitacion
 ALTER TABLE [NULL_POINTERS].[Habitacion]
 ADD CONSTRAINT FK_Habitacion_Hospedaje
@@ -361,3 +337,251 @@ FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente](Cliente_Id);
 ALTER TABLE [NULL_POINTERS].[Solicitud]
 ADD CONSTRAINT FK_Solicitud_Agente
 FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
+
+
+---------------------- Creación de Procedures ------------------------
+
+--Pais
+IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[NULL_POINTERS].[Migrar_Pais]') AND type in (N'P', N'PC'))
+    DROP PROCEDURE [NULL_POINTERS].[Migrar_Pais]
+GO
+
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Pais]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Pais] (
+        Pais_Nombre
+    )
+
+    SELECT DISTINCT Aerolinea_Pais
+    FROM gd_esquema.Maestra
+    WHERE Aerolinea_Pais IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT Aeropuerto_Salida_Pais
+    FROM gd_esquema.Maestra
+    WHERE Aeropuerto_Salida_Pais IS NOT NULL
+
+	UNION
+
+	SELECT DISTINCT Aeropuerto_Llegada_Pais
+    FROM gd_esquema.Maestra
+    WHERE Aeropuerto_Llegada_Pais IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT Hospedaje_Pais
+    FROM gd_esquema.Maestra
+    WHERE Hospedaje_Pais IS NOT NULL;
+
+END;
+GO
+
+
+--Ciudad
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Ciudad]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Ciudad] (
+        Ciudad_Nombre,
+		Pais_Id
+    )
+    
+    SELECT DISTINCT m.Aeropuerto_Salida_Ciudad, p.Pais_Id 
+    FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Pais] p
+		ON p.Pais_Nombre = m.Aeropuerto_Salida_Pais
+    WHERE m.Aeropuerto_Salida_Ciudad IS NOT NULL AND m.Aeropuerto_Salida_Pais IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT m.Aeropuerto_Llegada_Ciudad, p.Pais_Id 
+    FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Pais] p
+		ON p.Pais_Nombre = m.Aeropuerto_Llegada_Pais 
+    WHERE m.Aeropuerto_Llegada_Ciudad IS NOT NULL AND m.Aeropuerto_Llegada_Pais IS NOT NULL
+
+	UNION
+
+	SELECT DISTINCT m.Hospedaje_Ciudad, p.Pais_Id
+    FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Pais] p
+		ON p.Pais_Nombre = m.Hospedaje_Pais
+	WHERE m.Hospedaje_Ciudad IS NOT NULL AND m.Hospedaje_Pais IS NOT NULL
+	
+	UNION
+
+	SELECT DISTINCT m.Detalle_Solicitud_Ciudad, p.Pais_Id
+    FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Ciudad] ciu 
+		ON ciu.Ciudad_Nombre = m.Detalle_Solicitud_Ciudad 
+	JOIN [NULL_POINTERS].[Pais] p
+		ON p.Pais_Id = ciu.Pais_Id
+	WHERE Detalle_Solicitud_Ciudad IS NOT NULL;
+    
+END;
+GO
+
+
+--Provincia
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Provincia]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Provincia] (
+        Provincia_Nombre
+    )
+
+	SELECT DISTINCT Agencia_Provincia
+    FROM gd_esquema.Maestra
+    WHERE Agencia_Provincia IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT Agente_Provincia
+    FROM gd_esquema.Maestra
+    WHERE Agente_Provincia IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT Cliente_Provincia
+    FROM gd_esquema.Maestra
+    WHERE Cliente_Provincia IS NOT NULL;
+
+END;
+GO
+
+
+--Localidad
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Localidad]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Localidad] (
+        Localidad_Nombre,
+		Provincia_Id
+    )
+
+	SELECT DISTINCT m.Agencia_Localidad, pro.Provincia_Id
+    FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Provincia] pro
+		ON pro.Provincia_Nombre = m.Agencia_Provincia
+    WHERE m.Agencia_Localidad IS NOT NULL AND m.Agencia_Provincia IS NOT NULL
+    
+    UNION
+    
+    SELECT DISTINCT m.Agente_Localidad, prov.Provincia_Id
+    FROM gd_esquema.Maestra m
+    JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre = m.Agente_Provincia
+	WHERE m.Agente_Localidad IS NOT NULL and m.Agente_Provincia IS NOT NULL
+
+	UNION
+
+	SELECT DISTINCT m.Cliente_Localidad, prov.Provincia_Id
+    FROM gd_esquema.Maestra m
+    JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre = m.Cliente_Provincia
+	WHERE m.Cliente_Localidad IS NOT NULL AND m.Cliente_Provincia IS NOT NULL
+END;
+GO
+
+--Medio de Pago
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Medio_Pago]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Medio_Pago] (
+        Medio_Pago_Descripcion
+    )
+
+	SELECT DISTINCT Venta_Medio_Pago
+	FROM gd_esquema.Maestra
+	WHERE Venta_Medio_Pago IS NOT NULL
+END;
+GO
+
+--Agencia
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Agencia]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Agencia] (
+        Agencia_Nro_Agencia,
+		Localidad_Id,
+		Agencia_Direccion,
+		Agencia_Telefono,
+		Agencia_Mail
+    )
+
+	SELECT DISTINCT m.Agencia_Nro_Agencia, loc.Localidad_Id, m.Agencia_Direccion, m.Agencia_Telefono, m.Agencia_Mail
+	FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre = m.Agencia_Provincia
+	JOIN [NULL_POINTERS].[Localidad] loc
+		ON loc.Localidad_Nombre = m.Agencia_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+	WHERE m.Agencia_Nro_Agencia IS NOT NULL
+END;
+GO
+
+--Cliente
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Cliente]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Cliente] (
+        Localidad_Id,
+		Cliente_Nombre,
+		Cliente_Apellido,
+		Cliente_Dni,
+		Cliente_Fecha_Nac,
+		Cliente_Tel,
+		Cliente_Mail,
+		Cliente_Direccion
+    )
+
+	SELECT DISTINCT loc.Localidad_Id, m.Cliente_Nombre, m.Cliente_Apellido, m.Cliente_Dni, 
+		m.Cliente_Fecha_Nac, m.Cliente_Tel, m.Cliente_Mail, m.Cliente_Direccion
+	FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre = m.Cliente_Provincia
+	JOIN [NULL_POINTERS].[Localidad] loc
+		ON loc.Localidad_Nombre = m.Cliente_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+	WHERE loc.Localidad_Id IS NOT NULL AND m.Cliente_Dni IS NOT NULL
+END;
+GO
+
+--Agente
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Agente]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Agente] (
+		Agente_Legajo,
+		Agencia_Nro_Agencia,
+        Localidad_Id,
+		Agente_Nombre,
+		Agente_Apellido,
+		Agente_Dni,
+		Agente_Fecha_Nac,
+		Agente_Telefono,
+		Agente_Mail,
+		Agente_Direccion
+    )
+
+	SELECT DISTINCT m.Agente_Legajo, m.Agencia_Nro_Agencia, loc.Localidad_Id, m.Agente_Nombre, m.Agente_Apellido, 
+		m.Agente_Dni, m.Agente_Fecha_Nac, m.Agente_Telefono, m.Agente_Mail, m.Agente_Direccion
+	FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre = m.Agente_Provincia
+	JOIN [NULL_POINTERS].[Localidad] loc
+		ON loc.Localidad_Nombre = m.Agente_Localidad AND loc.Provincia_Id = prov.Provincia_Id
+	WHERE loc.Localidad_Id IS NOT NULL AND m.Agente_Dni IS NOT NULL 
+END;
+GO
+
+-------------------- Ejecución de Procedures ---------------------------
+
+EXEC [NULL_POINTERS].[Migrar_Pais];
+EXEC [NULL_POINTERS].[Migrar_Provincia];
+EXEC [NULL_POINTERS].[Migrar_Ciudad];
+EXEC [NULL_POINTERS].[Migrar_Localidad];
+EXEC [NULL_POINTERS].[Migrar_Medio_Pago];
+EXEC [NULL_POINTERS].[Migrar_Agencia];
+EXEC [NULL_POINTERS].[Migrar_Cliente];
+EXEC [NULL_POINTERS].[Migrar_Agente];
