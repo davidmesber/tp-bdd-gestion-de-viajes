@@ -990,25 +990,20 @@ BEGIN
 
 	INSERT INTO [NULL_POINTERS].[Hospedaje]
 	(
-		Direccion_Id,
 		Hospedaje_Nombre,
+		Hospedaje_Direccion,
 		Hospedaje_Incluye_Desayuno,
 		Hospedaje_Check_In,
 		Hospedaje_Check_Out
 	)
 
 	SELECT DISTINCT
-		D.Direccion_Id,
 		M.Hospedaje_Nombre,
+		M.Hospedaje_Direccion,
 		M.Hospedaje_Incluye_Desayuno,
 		M.Hospedaje_Check_In,
 		M.Hospedaje_Check_Out
-
 	FROM gd_esquema.Maestra M
-
-	JOIN [NULL_POINTERS].[Direccion] D
-		ON D.Direccion_Detalle = M.Hospedaje_Direccion
-
 	WHERE M.Hospedaje_Nombre IS NOT NULL
 
 END
