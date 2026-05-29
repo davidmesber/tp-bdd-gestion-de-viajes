@@ -117,7 +117,7 @@ GO
 
 --Vuelo
 CREATE TABLE [NULL_POINTERS].[Vuelo] (
-	Vuelo_Codigo NVARCHAR(10) NOT NULL,
+	Vuelo_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Aerolinea_Codigo NVARCHAR(255) NOT NULL,
 	Aeropuerto_Salida_Codigo NVARCHAR(10) NOT NULL,
 	Aeropuerto_Llegada_Codigo NVARCHAR(10) NOT NULL,
@@ -223,7 +223,7 @@ GO
 --Detalle_Propuesta_Vuelo
 CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
 	Propuesta_Nro_Propuesta BIGINT NOT NULL,
-	Vuelo_Codigo VARCHAR(10) NOT NULL,
+	Vuelo_Id BIGINT NOT NULL,
 	Detalle_Propuesta_Vuelo_Cant_Pasajes INT,
 	Detalle_Propuesta_Vuelo_Precio DECIMAL(18,2),
 	Detalle_Propuesta_Vuelo_Subtotal DECIMAL(18,2)
@@ -343,7 +343,7 @@ ADD CONSTRAINT PK_Aerolinea PRIMARY KEY (Aerolinea_Codigo);
 
 --Vuelo
 ALTER TABLE [NULL_POINTERS].[Vuelo]
-ADD CONSTRAINT PK_Vuelo PRIMARY KEY (Vuelo_Codigo);
+ADD CONSTRAINT PK_Vuelo PRIMARY KEY (Vuelo_Id);
 
 --Hospedaje
 ALTER TABLE [NULL_POINTERS].[Hospedaje]
@@ -379,7 +379,7 @@ ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta);
 
 --Detalle_Propuesta_Vuelo
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
-ADD CONSTRAINT PK_Detalle_Propuesta_Vuelo PRIMARY KEY (Propuesta_Nro_Propuesta, Vuelo_Codigo);
+ADD CONSTRAINT PK_Detalle_Propuesta_Vuelo PRIMARY KEY (Propuesta_Nro_Propuesta, Vuelo_Id);
 
 --Detalle_Propuesta_Hospedaje
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
@@ -516,7 +516,7 @@ FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
 ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Vuelo
-FOREIGN KEY (Vuelo_Codigo) REFERENCES [NULL_POINTERS].[Vuelo]
+FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo]
 
 --Detalle_Propuesta_Hospedaje
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
@@ -1065,7 +1065,6 @@ BEGIN
 
 	INSERT INTO [NULL_POINTERS].[Vuelo]
 	(
-		Vuelo_Codigo,
 		Aerolinea_Codigo,
 		Aeropuerto_Salida_Codigo,
 		Aeropuerto_Llegada_Codigo,
@@ -1080,16 +1079,6 @@ BEGIN
 	)
 
 	SELECT DISTINCT
-		CONCAT(
-			M.Aerolinea_Codigo,
-			'_',
-			M.Aeropuerto_Salida_Codigo,
-			'_',
-			M.Aeropuerto_Llegada_Codigo,
-			'_',
-			FORMAT(M.Vuelo_Fecha_Salida, 'yyyyMMdd')
-		) AS Vuelo_Codigo,
-
 		M.Aerolinea_Codigo,
 		M.Aeropuerto_Salida_Codigo,
 		M.Aeropuerto_Llegada_Codigo,
