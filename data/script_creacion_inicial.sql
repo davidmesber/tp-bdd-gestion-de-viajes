@@ -17,38 +17,38 @@ GO
 
 --País
 CREATE TABLE [NULL_POINTERS].[Pais] (
-    Pais_Id bigint IDENTITY(1,1) NOT NULL,
+    Pais_Id BIGINT IDENTITY(1,1) NOT NULL,
     Pais_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Ciudad
 CREATE TABLE [NULL_POINTERS].[Ciudad] (
-    Ciudad_Id bigint IDENTITY(1,1) NOT NULL,
-    Pais_Id bigint,
+    Ciudad_Id BIGINT IDENTITY(1,1) NOT NULL,
+    Pais_Id BIGINT,
     Ciudad_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Provincia
 CREATE TABLE [NULL_POINTERS].[Provincia] (
-    Provincia_Id bigint IDENTITY(1,1) NOT NULL,
+    Provincia_Id BIGINT IDENTITY(1,1) NOT NULL,
     Provincia_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Localidad
 CREATE TABLE [NULL_POINTERS].[Localidad] (
-	Localidad_Id bigint IDENTITY(1,1) NOT NULL,
-	Provincia_Id bigint,
+	Localidad_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Provincia_Id BIGINT,
     Localidad_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Agencia
 CREATE TABLE [NULL_POINTERS].[Agencia] (
-	Agencia_Nro_Agencia bigint NOT NULL,
-	Localidad_Id bigint NOT NULL,
+	Agencia_Nro_Agencia BIGINT NOT NULL,
+	Localidad_Id BIGINT NOT NULL,
 	Agencia_Telefono NVARCHAR(255),
 	Agencia_Mail NVARCHAR(255),
 	Agencia_Direccion NVARCHAR(255)
@@ -57,13 +57,13 @@ GO
 
 --Agente
 CREATE TABLE [NULL_POINTERS].[Agente] (
-	Agente_Legajo bigint NOT NULL,
-	Agencia_Nro_Agencia bigint NOT NULL,
-	Localidad_Id bigint NOT NULL,
+	Agente_Legajo BIGINT NOT NULL,
+	Agencia_Nro_Agencia BIGINT NOT NULL,
+	Localidad_Id BIGINT NOT NULL,
 	Agente_Nombre NVARCHAR(255),
 	Agente_Apellido NVARCHAR(255),
 	Agente_Dni NVARCHAR(255),
-	Agente_Fecha_Nac date,
+	Agente_Fecha_Nac DATE,
 	Agente_Telefono NVARCHAR(255),
 	Agente_Mail NVARCHAR(255),
 	Agente_Direccion NVARCHAR(255)
@@ -72,12 +72,12 @@ GO
 
 --Cliente
 CREATE TABLE [NULL_POINTERS].[Cliente] (
-	Cliente_Id bigint IDENTITY(1,1) NOT NULL,
-	Localidad_Id bigint NOT NULL,
+	Cliente_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Localidad_Id BIGINT NOT NULL,
 	Cliente_Nombre NVARCHAR(255),
 	Cliente_Apellido NVARCHAR(255),
 	Cliente_Dni NVARCHAR(255),
-	Cliente_Fecha_Nac date,
+	Cliente_Fecha_Nac DATE,
 	Cliente_Tel NVARCHAR(255),
 	Cliente_Mail NVARCHAR(255),
 	Cliente_Direccion NVARCHAR(255)
@@ -86,24 +86,22 @@ GO
 
 --Medio de Pago
 CREATE TABLE [NULL_POINTERS].[Medio_Pago] (
-	Medio_Pago_Id bigint IDENTITY(1,1) NOT NULL,
+	Medio_Pago_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Medio_Pago_Descripcion NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
----- yo
-
 --Aeropuerto
 CREATE TABLE [NULL_POINTERS].[Aeropuerto] (
 	Aeropuerto_Codigo NVARCHAR(10) NOT NULL,
-	Ciudad_Id bigint NOT NULL,
+	Ciudad_Id BIGINT NOT NULL,
 	Aeropuerto_Descripcion NVARCHAR(200)
 ) ON [PRIMARY];
 GO
 
 --Alianza
 CREATE TABLE [NULL_POINTERS].[Alianza] (
-	Alianza_Id bigint IDENTITY(1,1) NOT NULL,
+	Alianza_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Alianza_Nombre NVARCHAR(255)
 ) ON [PRIMARY];
 GO
@@ -111,8 +109,8 @@ GO
 --Aerolinea
 CREATE TABLE [NULL_POINTERS].[Aerolinea] (
 	Aerolinea_Codigo NVARCHAR(255) NOT NULL,
-	Pais_Id bigint NOT NULL,
-	Alianza_Id bigint NOT NULL,
+	Pais_Id BIGINT NOT NULL,
+	Alianza_Id BIGINT NOT NULL,
 	Aerolinea_Nombre NVARCHAR(255) NOT NULL
 ) ON [PRIMARY];
 GO
@@ -123,72 +121,168 @@ CREATE TABLE [NULL_POINTERS].[Vuelo] (
 	Aerolinea_Codigo NVARCHAR(255) NOT NULL,
 	Aeropuerto_Salida_Codigo NVARCHAR(10) NOT NULL,
 	Aeropuerto_Llegada_Codigo NVARCHAR(10) NOT NULL,
-	Vuelo_Fecha_Salida DATETIME2(6) NOT NULL,
+	Vuelo_Fecha_Salida DATE NOT NULL,
 	Vuelo_Horario_Salida NVARCHAR(50) NOT NULL,
-	Vuelo_Fecha_Llegada DATETIME2(6) NOT NULL,
+	Vuelo_Fecha_Llegada DATE NOT NULL,
 	Vuelo_Horario_Llegada NVARCHAR(50) NOT NULL,
-	Vuelo_Duracion bigint NOT NULL,
-	Vuelo_Precio decimal NOT NULL,
-	Vuelo_Incluye_Carry bit NOT NULL,
-	Vuelo_Incluye_Valija bit NOT NULL
+	Vuelo_Duracion BIGINT, --VER!! Se guarda como dato o se debería calcular?
+	Vuelo_Precio DECIMAL,
+	Vuelo_Incluye_Carry BIT,
+	Vuelo_Incluye_Valija BIT
 ) ON [PRIMARY];
 GO
 
 --Hospedaje
 CREATE TABLE [NULL_POINTERS].[Hospedaje] (
-	Hospedaje_Id bigint IDENTITY(1,1) NOT NULL,
+	Hospedaje_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Hospedaje_Nombre NVARCHAR(255) NOT NULL,
 	Hospedaje_Direccion NVARCHAR(255),
-	Hospedaje_Incluye_Desayuno bit NOT NULL,
-	Hospedaje_Check_In NVARCHAR(50) NOT NULL,
-	Hospedaje_Check_Out NVARCHAR(50) NOT NULL
+	Hospedaje_Incluye_Desayuno BIT,
+	Hospedaje_Check_In NVARCHAR(50),
+	Hospedaje_Check_Out NVARCHAR(50)
 ) ON [PRIMARY];
 GO
 
 --Habitacion
 CREATE TABLE [NULL_POINTERS].[Habitacion] (
-	Habitacion_Id bigint IDENTITY(1,1) NOT NULL,
-	Hospedaje_Id bigint NOT NULL,
-	Habitacion_Nombre NVARCHAR(255) NOT NULL,
-	Habitacion_Descripcion NVARCHAR(MAX) NOT NULL, 
-	Habitacion_Precio_Noche decimal NOT NULL
+	Habitacion_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Hospedaje_Id BIGINT NOT NULL,
+	Habitacion_Nombre NVARCHAR(255),
+	Habitacion_Descripcion NVARCHAR(MAX), 
+	Habitacion_Precio_Noche DECIMAL NOT NULL
 ) ON [PRIMARY];
 GO 
 
 --Proveedor
 CREATE TABLE [NULL_POINTERS].[Proveedor] (
-	Proveedor_Id bigint IDENTITY(1,1) NOT NULL,
+	Proveedor_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Proveedor_Nombre NVARCHAR(255) NOT NULL,
-	Proveedor_Telefono NVARCHAR(255) NOT NULL,
-	Proveedor_Mail NVARCHAR(255) NOT NULL
+	Proveedor_Telefono NVARCHAR(255),
+	Proveedor_Mail NVARCHAR(255)
 ) ON [PRIMARY];
 GO
 
 --Excursion
 CREATE TABLE [NULL_POINTERS].[Excursion] (
-	Excursion_Id bigint IDENTITY(1,1) NOT NULL,
-	Proveedor_Id bigint NOT NULL,
-	Excursion_Nombre NVARCHAR(255) NOT NULL,
-	Excursion_Descripcion NVARCHAR(MAX) NOT NULL,
-	Excursion_Horario NVARCHAR(50) NOT NULL,
-	Excursion_Duracion bigint NOT NULL,
-	Excursion_Precio decimal NOT NULL
+	Excursion_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Proveedor_Id BIGINT NOT NULL,
+	Excursion_Nombre NVARCHAR(255),
+	Excursion_Descripcion NVARCHAR(MAX),
+	Excursion_Horario NVARCHAR(50),
+	Excursion_Duracion BIGINT,
+	Excursion_Precio DECIMAL NOT NULL
 ) ON [PRIMARY];
 GO 
 
 --Solicitud
 CREATE TABLE [NULL_POINTERS].[Solicitud] (
-	Solicitud_Nro_Solicitud bigint IDENTITY(1,1) NOT NULL,
-	Cliente_Id bigint NOT NULL,
-	Agente_Legajo bigint NOT NULL,
-	Solicitud_Fecha_Solicitud DATETIME2(6) NOT NULL,
-	Solicitud_Fecha_Inicio_Tentativa DATETIME2(6) NOT NULL,
-	Solicitud_Fecha_Fin_Tentativa DATETIME2(6) NOT NULL,
-	Solicitud_Cant_Pax bigint NOT NULL,
-	Solicitud_Observaciones NVARCHAR(MAX) NOT NULL,
-	Solicitud_Presupuesto_Estimado decimal(18, 2) NOT NULL
+	Solicitud_Nro_Solicitud BIGINT NOT NULL,
+	Cliente_Id BIGINT NOT NULL,
+	Agente_Legajo BIGINT NOT NULL,
+	Solicitud_Fecha_Solicitud DATE, --VER!!!
+	Solicitud_Fecha_Inicio_Tentativa DATE NOT NULL,
+	Solicitud_Fecha_Fin_Tentativa DATE NOT NULL,
+	Solicitud_Cant_Pax BIGINT NOT NULL,
+	Solicitud_Observaciones NVARCHAR(MAX),
+	Solicitud_Presupuesto_Estimado DECIMAL(18, 2) NOT NULL
 ) ON [PRIMARY];
 GO 
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Solicitud](
+	Solicitud_Nro_Solicitud BIGINT NOT NULL,
+	Ciudad_Id BIGINT NOT NULL,
+	Detalle_Solicitud_Cant_Dias_Aprox INT,
+	Detalle_Solicitud_Observaciones NVARCHAR(MAX)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Estado_Propuesta](
+	Estado_Propuesta_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Estado_Propuesta_Descripcion NVARCHAR(255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Propuesta](
+	Propuesta_Nro_Propuesta BIGINT NOT NULL,
+	Solicitud_Nro_Solicitud	BIGINT NOT NULL,
+	Agente_Legajo BIGINT NOT NULL,
+	Estado_Propuesta_Id BIGINT NOT NULL,
+	Propuesta_Fecha_Emision DATE,
+	Propuesta_Vigencia_Hasta DATE,
+	Propuesta_Fecha_Desde DATE,
+	Propuesta_Fecha_Hasta DATE,
+	Propuesta_Subtotal DECIMAL(18,2),
+	Propuesta_Descuento DECIMAL(18,2),
+	Propuesta_Importe_Total DECIMAL(18,2)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
+	Propuesta_Nro_Propuesta BIGINT NOT NULL,
+	Vuelo_Codigo VARCHAR(10) NOT NULL,
+	Detalle_Propuesta_Vuelo_Cant_Pasajes INT,
+	Detalle_Propuesta_Vuelo_Precio DECIMAL(18,2),
+	Detalle_Propuesta_Vuelo_Subtotal DECIMAL(18,2)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje](
+	Propuesta_Nro_Propuesta BIGINT NOT NULL,
+	Habitacion_Id BIGINT NOT NULL,
+	Detalle_Propuesta_Hospedaje_Fecha_Desde DATE,
+	Detalle_Propuesta_Hospedaje_Fecha_Hasta DATE,
+	Detalle_Propuesta_Hospedaje_Cant INT,
+	Detalle_Propuesta_Hospedaje_Precio DECIMAL(18,2),
+	Detalle_Propuesta_Hospedaje_Subtotal DECIMAL(18,2)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Canal_Venta](
+	Canal_Venta_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Canal_Venta_Descripcion NVARCHAR(255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Venta](
+	Venta_Nro_Venta BIGINT NOT NULL,
+	Canal_Venta_Id BIGINT NOT NULL,
+	Medio_Pago_Id BIGINT NOT NULL,
+	Cliente_Id BIGINT NOT NULL,
+	Agente_Legajo BIGINT NOT NULL,
+	Venta_Fecha_Venta DATE,
+	Venta_Subtotal DECIMAL NOT NULL,     
+	Venta_Descuento DECIMAL,     
+	Venta_Importe_Total DECIMAL   
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Venta_Propuesta](
+	Venta_Nro_Venta BIGINT NOT NULL,
+	Propuesta_Nro_Propuesta	BIGINT NOT NULL
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Encuesta](
+	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
+	Cliente_Id BIGINT NOT NULL,
+	Agente_Legajo BIGINT NOT NULL,
+	Encuesta_Fecha_Encuesta DATE,
+	Encuesta_Comentarios NVARCHAR(MAX)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Aspecto](
+	Aspecto_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Aspecto_Aspecto NVARCHAR(255)
+) ON [PRIMARY]
+GO
+
+CREATE TABLE [NULL_POINTERS].[Detalle_Encuesta](
+	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
+	Aspecto_Id BIGINT NOT NULL,
+	Detalle_Encuesta_Puntaje INT
+) ON [PRIMARY]
+GO
 
 -------------------- Creación de Primary Keys (PK) ---------------------------
 
@@ -196,13 +290,13 @@ GO
 ALTER TABLE [NULL_POINTERS].[Pais]
 ADD CONSTRAINT PK_Pais PRIMARY KEY (Pais_Id);
 
---Provincia
-ALTER TABLE [NULL_POINTERS].[Provincia]
-ADD CONSTRAINT PK_Provincia PRIMARY KEY (Provincia_Id);
-
 --Ciudad
 ALTER TABLE [NULL_POINTERS].[Ciudad]
 ADD CONSTRAINT PK_Ciudad PRIMARY KEY (Ciudad_Id);
+
+--Provincia
+ALTER TABLE [NULL_POINTERS].[Provincia]
+ADD CONSTRAINT PK_Provincia PRIMARY KEY (Provincia_Id);
 
 --Localidad
 ALTER TABLE [NULL_POINTERS].[Localidad]
@@ -260,6 +354,51 @@ ADD CONSTRAINT PK_Excursion PRIMARY KEY (Excursion_Id);
 ALTER TABLE [NULL_POINTERS].[Solicitud]
 ADD CONSTRAINT PK_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud);
 
+--Detalle_Solicitud
+ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
+ADD CONSTRAINT PK_Detalle_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud, Ciudad_Id); --VER!!!!
+
+--Estado_Propuesta
+ALTER TABLE [NULL_POINTERS].[Estado_Propuesta]
+ADD CONSTRAINT PK_Estado_Propuesta PRIMARY KEY (Estado_Propuesta_Id);
+
+--Propuesta
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta);
+
+--Detalle_Propuesta_Vuelo
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
+ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta, Vuelo_Codigo);
+
+--Detalle_Propuesta_Hospedaje
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
+ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta, Habitacion_Id)
+
+--Canal_Venta
+ALTER TABLE [NULL_POINTERS].[Canal_Venta]
+ADD CONSTRAINT PK_Canal_Venta PRIMARY KEY (Canal_Venta_Id); 
+
+--Venta
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta);
+
+--Venta_Propuesta
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta, Propuesta_Nro_Propuesta);
+
+--Encuesta
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT PK_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta);
+
+--Aspecto
+ALTER TABLE [NULL_POINTERS].[Aspecto]
+ADD CONSTRAINT PK_Aspecto PRIMARY KEY (Aspecto_Id);
+
+--Detalle_Encuesta
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT PK_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta, Aspecto_Id);
+
+
 -------------------- Creación de Foreign Keys (FK) ---------------------------
 
 --Ciudad
@@ -271,7 +410,6 @@ FOREIGN KEY (Pais_Id) REFERENCES [NULL_POINTERS].[Pais](Pais_Id);
 ALTER TABLE [NULL_POINTERS].[Localidad]
 ADD CONSTRAINT FK_Localidad_Provincia 
 FOREIGN KEY (Provincia_Id) REFERENCES [NULL_POINTERS].[Provincia](Provincia_Id);
-
 
 --Agencia
 ALTER TABLE [NULL_POINTERS].[Agencia]
@@ -338,14 +476,94 @@ ALTER TABLE [NULL_POINTERS].[Solicitud]
 ADD CONSTRAINT FK_Solicitud_Agente
 FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
 
+--Detalle_Solicitud
+ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
+ADD CONSTRAINT FK_Detalle_Solicitud_Solicitud
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
 
----------------------- Creación de Procedures ------------------------
+ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
+ADD CONSTRAINT FK_Detalle_Solicitud_Ciudad
+FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad]
+
+--Propuesta
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Solicitud
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
+
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+ALTER TABLE [NULL_POINTERS].[Propuesta]
+ADD CONSTRAINT FK_Propuesta_Estado_Propuesta
+FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[Estado_Propuesta]
+
+--Detalle_Propuesta_Vuelo
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Vuelo
+FOREIGN KEY (Vuelo_Codigo) REFERENCES [NULL_POINTERS].[Vuelo]
+
+--Detalle_Propuesta_Hospedaje
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Habitacion
+FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion]
+
+--Venta
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Canal_Venta
+FOREIGN KEY (Canal_Venta_Id) REFERENCES [NULL_POINTERS].[Canal_Venta]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Medio_Pago
+FOREIGN KEY (Medio_Pago_Id) REFERENCES [NULL_POINTERS].[Medio_Pago]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Cliente
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+
+ALTER TABLE [NULL_POINTERS].[Venta]
+ADD CONSTRAINT FK_Venta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+--Venta_Propuesta
+ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
+ADD CONSTRAINT FK_Venta_Propuesta_Venta
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+
+ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
+ADD CONSTRAINT FK_Venta_Propuesta_Propuesta
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+--Encuesta
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT FK_Encuesta_Cliente
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+
+ALTER TABLE [NULL_POINTERS].[Encuesta]
+ADD CONSTRAINT FK_Encuesta_Agente
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+
+--Detalle_Encuesta
+ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
+ADD CONSTRAINT FK_Detalle_Encuesta_Encuesta
+FOREIGN KEY (Encuesta_Codigo_Encuesta) REFERENCES [NULL_POINTERS].[Encuesta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
+ADD CONSTRAINT FK_Detalle_Encuesta_Aspecto
+FOREIGN KEY (Aspecto_Id) REFERENCES [NULL_POINTERS].[Aspecto]
+
+--------------------------- Migración de tablas --------------------------------------------------------
 
 --Pais
-IF EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[NULL_POINTERS].[Migrar_Pais]') AND type in (N'P', N'PC'))
-    DROP PROCEDURE [NULL_POINTERS].[Migrar_Pais]
 GO
-
 CREATE PROCEDURE [NULL_POINTERS].[Migrar_Pais]
 AS
 BEGIN
@@ -575,6 +793,319 @@ BEGIN
 END;
 GO
 
+--Aeropuerto
+GO
+CREATE PROCEDURE Migrar_Aeropuerto
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Aeropuerto]
+	(
+		Aeropuerto_Codigo,
+		Ciudad_Id,
+		Aeropuerto_Descripcion
+	)
+
+	SELECT DISTINCT
+		M.Aeropuerto_Salida_Codigo,
+		C.Id,
+		M.Aeropuerto_Salida_Descripcion
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre = M.Aeropuerto_Salida_Ciudad
+	WHERE M.Aeropuerto_Salida_Codigo IS NOT NULL
+
+	UNION
+
+	SELECT DISTINCT
+		M.Aeropuerto_Llegada_Codigo,
+		C.Id,
+		M.Aeropuerto_Llegada_Descripcion
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre = M.Aeropuerto_Llegada_Ciudad
+	WHERE M.Aeropuerto_Llegada_Codigo IS NOT NULL;
+
+END
+GO
+
+--Alianza
+GO
+CREATE PROCEDURE Migrar_Alianza
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Alianza]
+	(
+		Alianza_Nombre
+	)
+
+	SELECT DISTINCT
+		M.AerolineaAlianza
+	FROM gd_esquema.Maestra M
+	WHERE M.AerolineaAlianza IS NOT NULL
+
+END
+GO
+
+--Proveedor
+GO
+CREATE PROCEDURE Migrar_Proveedor
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Proveedor]
+	(
+		Proveedor_Nombre,
+		Proveedor_Telefono,
+		Proveedor_Mail
+	)
+
+	SELECT DISTINCT
+		M.Proveedor_Nombre,
+		M.Proveedor_Telefono,
+		M.Proveedor_Mail
+	FROM gd_esquema.Maestra M
+	WHERE M.Proveedor_Nombre IS NOT NULL
+		AND M.Proveedor_Telefono IS NOT NULL
+		AND M.Proveedor_Mail IS NOT NULL
+
+END
+GO
+
+--Aerolinea
+GO
+CREATE PROCEDURE Migrar_Aerolinea
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Aerolinea]
+	(
+		Aerolinea_Codigo,
+		Pais_Id,
+		Alianza_Id,
+		Aerolinea_Nombre
+	)
+
+	SELECT DISTINCT
+		M.Aerolinea_Codigo,
+		P.Pais_Id,
+		A.Alianza_Id,
+		M.Aerolinea_Nombre
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Pais] P
+		ON P.Pais_Nombre = M.Aerolinea_Pais
+
+	JOIN [NULL_POINTERS].[Alianza] A
+		ON A.Alianza_Nombre = M.AerolineaAlianza
+
+	WHERE M.Aerolinea_Codigo IS NOT NULL
+		AND M.Aerolinea_Nombre IS NOT NULL
+		AND M.Aerolinea_Pais IS NOT NULL
+		AND M.AerolineaAlianza IS NOT NULL
+
+END
+GO
+
+--Excursion
+GO
+CREATE PROCEDURE Migrar_Excursion
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Excursion]
+	(
+		Proveedor_Id,
+		Excursion_Nombre,
+		Excursion_Descripcion,
+		Excursion_Horario,
+		Excursion_Duracion,
+		Excursion_Precio
+	)
+
+	SELECT DISTINCT
+		P.Proveedor_Id,
+		M.Excursion_Nombre,
+		M.Excursion_Descripcion,
+		M.Excursion_Horario,
+		M.Excursion_Duracion,
+		M.Excursion_Precio
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Proveedor] P
+		ON P.Proveedor_Nombre = M.Proveedor_Nombre
+		AND P.Proveedor_Telefono = M.Proveedor_Telefono
+		AND P.Proveedor_Mail = M.Proveedor_Mail
+
+	WHERE M.Excursion_Nombre IS NOT NULL
+
+END
+GO
+
+--Hospedaje
+GO
+CREATE PROCEDURE Migrar_Hospedaje
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Hospedaje]
+	(
+		Direccion_Id,
+		Hospedaje_Nombre,
+		Hospedaje_Incluye_Desayuno,
+		Hospedaje_Check_In,
+		Hospedaje_Check_Out
+	)
+
+	SELECT DISTINCT
+		D.Direccion_Id,
+		M.Hospedaje_Nombre,
+		M.Hospedaje_Incluye_Desayuno,
+		M.Hospedaje_Check_In,
+		M.Hospedaje_Check_Out
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Direccion] D
+		ON D.Direccion_Detalle = M.Hospedaje_Direccion
+
+	WHERE M.Hospedaje_Nombre IS NOT NULL
+
+END
+GO
+
+--Habitacion
+GO
+CREATE PROCEDURE Migrar_Habitacion
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Habitacion]
+	(
+		Hospedaje_Id,
+		Habitacion_Nombre,
+		Habitacion_Descripcion,
+		Habitacion_Precio_Noche
+	)
+
+	SELECT DISTINCT
+		H.Hospedaje_Id,
+		M.Habitacion_Nombre,
+		M.Habitacion_Descripcion,
+		M.Habitacion_Precio_Noche
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Hospedaje] H
+		ON H.Hospedaje_Nombre = M.Hospedaje_Nombre
+
+	WHERE M.Habitacion_Nombre IS NOT NULL
+
+END
+GO
+
+--Vuelo
+GO
+CREATE PROCEDURE Migrar_Vuelo
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Vuelo]
+	(
+		Vuelo_Codigo,
+		Aerolinea_Codigo,
+		Aeropuerto_Salida_Codigo,
+		Aeropuerto_Llegada_Codigo,
+		Vuelo_Fecha_Salida,
+		Vuelo_Horario_Salida,
+		Vuelo_Fecha_Llegada,
+		Vuelo_Horario_Llegada,
+		Vuelo_Duracion,
+		Vuelo_Precio,
+		Vuelo_Incluye_Carry,
+		Vuelo_Incluye_Valija
+	)
+
+	SELECT DISTINCT
+		CONCAT(
+			M.Aerolinea_Codigo,
+			'_',
+			M.Aeropuerto_Salida_Codigo,
+			'_',
+			M.Aeropuerto_Llegada_Codigo,
+			'_',
+			FORMAT(M.Vuelo_Fecha_Salida, 'yyyyMMdd')
+		) AS Vuelo_Codigo,
+
+		M.Aerolinea_Codigo,
+		M.Aeropuerto_Salida_Codigo,
+		M.Aeropuerto_Llegada_Codigo,
+		M.Vuelo_Fecha_Salida,
+		M.Vuelo_Horario_Salida,
+		M.Vuelo_Fecha_Llegada,
+		M.Vuelo_Horario_Llegada,
+		M.Vuelo_Duracion,
+		M.Vuelo_Precio,
+		M.Vuelo_Incluye_Carry,
+		M.Vuelo_Incluye_Valija
+
+	FROM gd_esquema.Maestra M
+
+	WHERE M.Aerolinea_Codigo IS NOT NULL
+		AND M.Aeropuerto_Salida_Codigo IS NOT NULL
+		AND M.Aeropuerto_Llegada_Codigo IS NOT NULL
+		AND M.Vuelo_Fecha_Salida IS NOT NULL
+
+END
+GO
+
+
+--Solicitud
+GO
+CREATE PROCEDURE Migrar_Solicitud
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Solicitud]
+	(
+		Solicitud_Nro_Solicitud,
+		Cliente_Id,
+		Agente_Legajo,
+		Solicitud_Fecha_Solicitud,
+		Solicitud_Fecha_Inicio_Tentativa,
+		Solicitud_Fecha_Fin_Tentativa,
+		Solicitud_Cant_Pax,
+		Solicitud_Observaciones,
+		Solicitud_Presupuesto_Estimado
+	)
+
+	SELECT DISTINCT
+		M.Solicitud_Nro_Solicitud,
+		C.Cliente_Id,
+		A.Agente_Legajo,
+		M.Solicitud_Fecha_Solicitud,
+		M.Solicitud_Fecha_Inicio_Tentativa,
+		M.Solicitud_Fecha_Fin_Tentativa,
+		M.Solicitud_Cant_Pax,
+		M.Solicitud_Observaciones,
+		M.Solicitud_Presupuesto_Estimado
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Cliente] C
+		ON C.Cliente_Dni = M.Cliente_Dni
+
+	JOIN [NULL_POINTERS].[Agente] A
+		ON A.Agente_Legajo = M.Agente_Legajo
+
+	WHERE M.Solicitud_Nro_Solicitud IS NOT NULL
+
+END
+GO
+
 -------------------- Ejecución de Procedures ---------------------------
 
 EXEC [NULL_POINTERS].[Migrar_Pais];
@@ -585,3 +1116,12 @@ EXEC [NULL_POINTERS].[Migrar_Medio_Pago];
 EXEC [NULL_POINTERS].[Migrar_Agencia];
 EXEC [NULL_POINTERS].[Migrar_Cliente];
 EXEC [NULL_POINTERS].[Migrar_Agente];
+EXEC [NULL_POINTERS].[Migrar_Aeropuerto]
+EXEC [NULL_POINTERS].[Migrar_Alianza]
+EXEC [NULL_POINTERS].[Migrar_Proveedor]
+EXEC [NULL_POINTERS].[Migrar_Aerolinea]
+EXEC [NULL_POINTERS].[Migrar_Excursion]
+EXEC [NULL_POINTERS].[Migrar_Hospedaje]
+EXEC [NULL_POINTERS].[Migrar_Habitacion]
+EXEC [NULL_POINTERS].[Migrar_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Solicitud]
