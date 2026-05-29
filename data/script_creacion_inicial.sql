@@ -379,11 +379,11 @@ ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta);
 
 --Detalle_Propuesta_Vuelo
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
-ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta, Vuelo_Codigo);
+ADD CONSTRAINT PK_Detalle_Propuesta_Vuelo PRIMARY KEY (Propuesta_Nro_Propuesta, Vuelo_Codigo);
 
 --Detalle_Propuesta_Hospedaje
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
-ADD CONSTRAINT PK_Propuesta PRIMARY KEY (Propuesta_Nro_Propuesta, Habitacion_Id)
+ADD CONSTRAINT PK_Detalle_Propuesta_Hospedaje PRIMARY KEY (Propuesta_Nro_Propuesta, Habitacion_Id)
 
 --Canal_Venta
 ALTER TABLE [NULL_POINTERS].[Canal_Venta]
@@ -395,7 +395,7 @@ ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta);
 
 --Venta_Propuesta
 ALTER TABLE [NULL_POINTERS].[Venta]
-ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta, Propuesta_Nro_Propuesta);
+ADD CONSTRAINT PK_Venta_Propuesta PRIMARY KEY (Venta_Nro_Venta, Propuesta_Nro_Propuesta);
 
 --Encuesta
 ALTER TABLE [NULL_POINTERS].[Encuesta]
@@ -407,7 +407,7 @@ ADD CONSTRAINT PK_Aspecto PRIMARY KEY (Aspecto_Id);
 
 --Detalle_Encuesta
 ALTER TABLE [NULL_POINTERS].[Encuesta]
-ADD CONSTRAINT PK_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta, Aspecto_Id);
+ADD CONSTRAINT PK_Detalle_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta, Aspecto_Id);
 
 
 -------------------- Creación de Foreign Keys (FK) ---------------------------
