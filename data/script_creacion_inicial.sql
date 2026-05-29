@@ -394,7 +394,7 @@ ALTER TABLE [NULL_POINTERS].[Venta]
 ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta);
 
 --Venta_Propuesta
-ALTER TABLE [NULL_POINTERS].[Venta]
+ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
 ADD CONSTRAINT PK_Venta_Propuesta PRIMARY KEY (Venta_Nro_Venta, Propuesta_Nro_Propuesta);
 
 --Encuesta
