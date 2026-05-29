@@ -542,6 +542,323 @@ ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
 ADD CONSTRAINT FK_Detalle_Encuesta_Aspecto
 FOREIGN KEY (Aspecto_Id) REFERENCES [NULL_POINTERS].[Aspecto]
 
+--------------------------- Migración de tablas --------------------------------------------------------
+
+/* Migracion Aeropuerto */
+GO
+CREATE PROCEDURE MigracionAeropuerto
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Aeropuerto]
+	(
+		Aeropuerto_Codigo,
+		Ciudad_Id,
+		Aeropuerto_Descripcion
+	)
+
+	SELECT DISTINCT
+		M.Aeropuerto_Salida_Codigo,
+		C.Id,
+		M.Aeropuerto_Salida_Descripcion
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre = M.Aeropuerto_Salida_Ciudad
+	WHERE M.Aeropuerto_Salida_Codigo IS NOT NULL
+
+	UNION
+
+	SELECT DISTINCT
+		M.Aeropuerto_Llegada_Codigo,
+		C.Id,
+		M.Aeropuerto_Llegada_Descripcion
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre = M.Aeropuerto_Llegada_Ciudad
+	WHERE M.Aeropuerto_Llegada_Codigo IS NOT NULL;
+
+END
+GO
+
+/* Migracion Alianza */
+GO
+CREATE PROCEDURE MigracionAlianza
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Alianza]
+	(
+		Alianza_Nombre
+	)
+
+	SELECT DISTINCT
+		M.AerolineaAlianza
+	FROM gd_esquema.Maestra M
+	WHERE M.AerolineaAlianza IS NOT NULL
+
+END
+GO
+
+/* Migracion Proveedor */
+GO
+CREATE PROCEDURE MigracionProveedor
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Proveedor]
+	(
+		Proveedor_Nombre,
+		Proveedor_Telefono,
+		Proveedor_Mail
+	)
+
+	SELECT DISTINCT
+		M.Proveedor_Nombre,
+		M.Proveedor_Telefono,
+		M.Proveedor_Mail
+	FROM gd_esquema.Maestra M
+	WHERE M.Proveedor_Nombre IS NOT NULL
+		AND M.Proveedor_Telefono IS NOT NULL
+		AND M.Proveedor_Mail IS NOT NULL
+
+END
+GO
+
+/* Migracion Aerolinea */
+GO
+CREATE PROCEDURE MigracionAerolinea
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Aerolinea]
+	(
+		Aerolinea_Codigo,
+		Pais_Id,
+		Alianza_Id,
+		Aerolinea_Nombre
+	)
+
+	SELECT DISTINCT
+		M.Aerolinea_Codigo,
+		P.Pais_Id,
+		A.Alianza_Id,
+		M.Aerolinea_Nombre
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Pais] P
+		ON P.Pais_Nombre = M.Aerolinea_Pais
+
+	JOIN [NULL_POINTERS].[Alianza] A
+		ON A.Alianza_Nombre = M.AerolineaAlianza
+
+	WHERE M.Aerolinea_Codigo IS NOT NULL
+		AND M.Aerolinea_Nombre IS NOT NULL
+		AND M.Aerolinea_Pais IS NOT NULL
+		AND M.AerolineaAlianza IS NOT NULL
+
+END
+GO
+
+/* Migracion Excursion */
+GO
+CREATE PROCEDURE MigracionExcursion
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Excursion]
+	(
+		Proveedor_Id,
+		Excursion_Nombre,
+		Excursion_Descripcion,
+		Excursion_Horario,
+		Excursion_Duracion,
+		Excursion_Precio
+	)
+
+	SELECT DISTINCT
+		P.Proveedor_Id,
+		M.Excursion_Nombre,
+		M.Excursion_Descripcion,
+		M.Excursion_Horario,
+		M.Excursion_Duracion,
+		M.Excursion_Precio
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Proveedor] P
+		ON P.Proveedor_Nombre = M.Proveedor_Nombre
+		AND P.Proveedor_Telefono = M.Proveedor_Telefono
+		AND P.Proveedor_Mail = M.Proveedor_Mail
+
+	WHERE M.Excursion_Nombre IS NOT NULL
+
+END
+GO
+
+/* Migracion Hospedaje */
+GO
+CREATE PROCEDURE MigracionHospedaje
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Hospedaje]
+	(
+		Direccion_Id,
+		Hospedaje_Nombre,
+		Hospedaje_Incluye_Desayuno,
+		Hospedaje_Check_In,
+		Hospedaje_Check_Out
+	)
+
+	SELECT DISTINCT
+		D.Direccion_Id,
+		M.Hospedaje_Nombre,
+		M.Hospedaje_Incluye_Desayuno,
+		M.Hospedaje_Check_In,
+		M.Hospedaje_Check_Out
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Direccion] D
+		ON D.Direccion_Detalle = M.Hospedaje_Direccion
+
+	WHERE M.Hospedaje_Nombre IS NOT NULL
+
+END
+GO
+
+/* Migracion Habitacion */
+GO
+CREATE PROCEDURE MigracionHabitacion
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Habitacion]
+	(
+		Hospedaje_Id,
+		Habitacion_Nombre,
+		Habitacion_Descripcion,
+		Habitacion_Precio_Noche
+	)
+
+	SELECT DISTINCT
+		H.Hospedaje_Id,
+		M.Habitacion_Nombre,
+		M.Habitacion_Descripcion,
+		M.Habitacion_Precio_Noche
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Hospedaje] H
+		ON H.Hospedaje_Nombre = M.Hospedaje_Nombre
+
+	WHERE M.Habitacion_Nombre IS NOT NULL
+
+END
+GO
+
+/* Migracion Vuelo */
+GO
+CREATE PROCEDURE MigracionVuelo
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Vuelo]
+	(
+		Vuelo_Codigo,
+		Aerolinea_Codigo,
+		Aeropuerto_Salida_Codigo,
+		Aeropuerto_Llegada_Codigo,
+		Vuelo_Fecha_Salida,
+		Vuelo_Horario_Salida,
+		Vuelo_Fecha_Llegada,
+		Vuelo_Horario_Llegada,
+		Vuelo_Duracion,
+		Vuelo_Precio,
+		Vuelo_Incluye_Carry,
+		Vuelo_Incluye_Valija
+	)
+
+	SELECT DISTINCT
+		CONCAT(
+			M.Aerolinea_Codigo,
+			'_',
+			M.Aeropuerto_Salida_Codigo,
+			'_',
+			M.Aeropuerto_Llegada_Codigo,
+			'_',
+			FORMAT(M.Vuelo_Fecha_Salida, 'yyyyMMdd')
+		) AS Vuelo_Codigo,
+
+		M.Aerolinea_Codigo,
+		M.Aeropuerto_Salida_Codigo,
+		M.Aeropuerto_Llegada_Codigo,
+		M.Vuelo_Fecha_Salida,
+		M.Vuelo_Horario_Salida,
+		M.Vuelo_Fecha_Llegada,
+		M.Vuelo_Horario_Llegada,
+		M.Vuelo_Duracion,
+		M.Vuelo_Precio,
+		M.Vuelo_Incluye_Carry,
+		M.Vuelo_Incluye_Valija
+
+	FROM gd_esquema.Maestra M
+
+	WHERE M.Aerolinea_Codigo IS NOT NULL
+		AND M.Aeropuerto_Salida_Codigo IS NOT NULL
+		AND M.Aeropuerto_Llegada_Codigo IS NOT NULL
+		AND M.Vuelo_Fecha_Salida IS NOT NULL
+
+END
+GO
+
+
+/* Migracion Solicitud */
+GO
+CREATE PROCEDURE MigracionSolicitud
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Solicitud]
+	(
+		Solicitud_Nro_Solicitud,
+		Cliente_Id,
+		Agente_Legajo,
+		Solicitud_Fecha_Solicitud,
+		Solicitud_Fecha_Inicio_Tentativa,
+		Solicitud_Fecha_Fin_Tentativa,
+		Solicitud_Cant_Pax,
+		Solicitud_Observaciones,
+		Solicitud_Presupuesto_Estimado
+	)
+
+	SELECT DISTINCT
+		M.Solicitud_Nro_Solicitud,
+		C.Cliente_Id,
+		A.Agente_Legajo,
+		M.Solicitud_Fecha_Solicitud,
+		M.Solicitud_Fecha_Inicio_Tentativa,
+		M.Solicitud_Fecha_Fin_Tentativa,
+		M.Solicitud_Cant_Pax,
+		M.Solicitud_Observaciones,
+		M.Solicitud_Presupuesto_Estimado
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Cliente] C
+		ON C.Cliente_Dni = M.Cliente_Dni
+
+	JOIN [NULL_POINTERS].[Agente] A
+		ON A.Agente_Legajo = M.Agente_Legajo
+
+	WHERE M.Solicitud_Nro_Solicitud IS NOT NULL
+
+END
+GO
+
+
+
 
 ---------------------- Creación de Procedures ------------------------
 
