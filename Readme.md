@@ -12,4 +12,4 @@
 - Marcelo Moscuzza
 
 ---
-[Clickeá para dirigirte el DER](data/DER_NULL_POINTERS_V2.png)
+[Clickeá para dirigirte el DER](data/DER_NULL_POINTERS_V3.2.png)
