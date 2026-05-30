@@ -544,113 +544,113 @@ FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
 --Detalle_Solicitud
 ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
 ADD CONSTRAINT FK_Detalle_Solicitud_Solicitud
-FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud](Solicitud_Nro_Solicitud);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
 ADD CONSTRAINT FK_Detalle_Solicitud_Ciudad
-FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad]
+FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
 
 --Propuesta
 ALTER TABLE [NULL_POINTERS].[Propuesta]
 ADD CONSTRAINT FK_Propuesta_Solicitud
-FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud]
+FOREIGN KEY (Solicitud_Nro_Solicitud) REFERENCES [NULL_POINTERS].[Solicitud](Solicitud_Nro_Solicitud);
 
 ALTER TABLE [NULL_POINTERS].[Propuesta]
 ADD CONSTRAINT FK_Propuesta_Agente
-FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
 
 ALTER TABLE [NULL_POINTERS].[Propuesta]
 ADD CONSTRAINT FK_Propuesta_Estado_Propuesta
-FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[Estado_Propuesta]
+FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[Estado_Propuesta](Estado_Propuesta_Id);
 
 --Detalle_Propuesta_Vuelo
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
 ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Propuesta
-FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta](Propuesta_Nro_Propuesta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo]
 ADD CONSTRAINT FK_Detalle_Propuesta_Vuelo_Vuelo
-FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo]
+FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo](Vuelo_Id);
 
 --Detalle_Propuesta_Hospedaje
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
 ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Propuesta
-FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta](Propuesta_Nro_Propuesta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje]
 ADD CONSTRAINT FK_Detalle_Propuesta_Hospedaje_Habitacion
-FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion]
+FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion](Habitacion_Id);
 
 --Venta
 ALTER TABLE [NULL_POINTERS].[Venta]
 ADD CONSTRAINT FK_Venta_Canal_Venta
-FOREIGN KEY (Canal_Venta_Id) REFERENCES [NULL_POINTERS].[Canal_Venta]
+FOREIGN KEY (Canal_Venta_Id) REFERENCES [NULL_POINTERS].[Canal_Venta](Canal_Venta_Id);
 
 ALTER TABLE [NULL_POINTERS].[Venta]
 ADD CONSTRAINT FK_Venta_Medio_Pago
-FOREIGN KEY (Medio_Pago_Id) REFERENCES [NULL_POINTERS].[Medio_Pago]
+FOREIGN KEY (Medio_Pago_Id) REFERENCES [NULL_POINTERS].[Medio_Pago](Medio_Pago_Id);
 
 ALTER TABLE [NULL_POINTERS].[Venta]
 ADD CONSTRAINT FK_Venta_Cliente
-FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente](Cliente_Id);
 
 ALTER TABLE [NULL_POINTERS].[Venta]
 ADD CONSTRAINT FK_Venta_Agente
-FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
 
 --Venta_Propuesta
 ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
 ADD CONSTRAINT FK_Venta_Propuesta_Venta
-FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta](Venta_Nro_Venta);
 
 ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
 ADD CONSTRAINT FK_Venta_Propuesta_Propuesta
-FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta](Propuesta_Nro_Propuesta);
 
 --Detalle_Venta_Vuelo
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo]
 ADD CONSTRAINT FK_Detalle_Venta_Vuelo_Venta
-FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta](Venta_Nro_Venta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo]
 ADD CONSTRAINT FK_Detalle_Venta_Vuelo_Vuelo
-FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo]
+FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo](Vuelo_Id);
 
 --Detalle_Venta_Hospedaje
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje]
 ADD CONSTRAINT FK_Detalle_Venta_Hospedaje_Venta
-FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta](Venta_Nro_Venta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje]
 ADD CONSTRAINT FK_Detalle_Venta_Hospedaje_Habitacion
-FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion]
+FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion](Habitacion_Id);
 
 --Detalle_Venta_Excursion
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Excursion]
 ADD CONSTRAINT FK_Detalle_Venta_Excursion_Venta
-FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta](Venta_Nro_Venta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Excursion]
 ADD CONSTRAINT FK_Detalle_Venta_Excursion_Excursion
-FOREIGN KEY (Excursion_Id) REFERENCES [NULL_POINTERS].[Excursion]
+FOREIGN KEY (Excursion_Id) REFERENCES [NULL_POINTERS].[Excursion](Excursion_Id);
 
 --Encuesta
 ALTER TABLE [NULL_POINTERS].[Encuesta]
 ADD CONSTRAINT FK_Encuesta_Cliente
-FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente]
+FOREIGN KEY (Cliente_Id) REFERENCES [NULL_POINTERS].[Cliente](Cliente_Id);
 
 ALTER TABLE [NULL_POINTERS].[Encuesta]
 ADD CONSTRAINT FK_Encuesta_Agente
-FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente]
+FOREIGN KEY (Agente_Legajo) REFERENCES [NULL_POINTERS].[Agente](Agente_Legajo);
 
 --Detalle_Encuesta
 ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
 ADD CONSTRAINT FK_Detalle_Encuesta_Encuesta
-FOREIGN KEY (Encuesta_Codigo_Encuesta) REFERENCES [NULL_POINTERS].[Encuesta]
+FOREIGN KEY (Encuesta_Codigo_Encuesta) REFERENCES [NULL_POINTERS].[Encuesta](Encuesta_Codigo_Encuesta);
 
 ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
 ADD CONSTRAINT FK_Detalle_Encuesta_Aspecto
-FOREIGN KEY (Aspecto_Id) REFERENCES [NULL_POINTERS].[Aspecto]
+FOREIGN KEY (Aspecto_Id) REFERENCES [NULL_POINTERS].[Aspecto](Aspecto_Id);
 
 --------------------------- Migración de tablas --------------------------------------------------------
 
