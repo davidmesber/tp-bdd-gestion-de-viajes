@@ -404,7 +404,7 @@ ADD CONSTRAINT PK_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud);
 
 --Detalle_Solicitud
 ALTER TABLE [NULL_POINTERS].[Detalle_Solicitud]
-ADD CONSTRAINT PK_Detalle_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud, Ciudad_Id); --VER!!!!
+ADD CONSTRAINT PK_Detalle_Solicitud PRIMARY KEY (Solicitud_Nro_Solicitud, Ciudad_Id);
 
 --Estado_Propuesta
 ALTER TABLE [NULL_POINTERS].[Estado_Propuesta]
