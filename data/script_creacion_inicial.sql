@@ -195,14 +195,14 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Solicitud](
 	Ciudad_Id BIGINT NOT NULL,
 	Detalle_Solicitud_Cant_Dias_Aprox INT,
 	Detalle_Solicitud_Observaciones NVARCHAR(MAX)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Estado_Propuesta
 CREATE TABLE [NULL_POINTERS].[Estado_Propuesta](
 	Estado_Propuesta_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Estado_Propuesta_Descripcion NVARCHAR(255)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Propuesta
@@ -218,7 +218,7 @@ CREATE TABLE [NULL_POINTERS].[Propuesta](
 	Propuesta_Subtotal DECIMAL(18,2),
 	Propuesta_Descuento DECIMAL(18,2),
 	Propuesta_Importe_Total DECIMAL(18,2)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Propuesta_Vuelo
@@ -228,7 +228,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Vuelo](
 	Detalle_Propuesta_Vuelo_Cant_Pasajes INT,
 	Detalle_Propuesta_Vuelo_Precio DECIMAL(18,2),
 	Detalle_Propuesta_Vuelo_Subtotal DECIMAL(18,2)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Propuesta_Hospedaje
@@ -240,14 +240,14 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Propuesta_Hospedaje](
 	Detalle_Propuesta_Hospedaje_Cant INT,
 	Detalle_Propuesta_Hospedaje_Precio DECIMAL(18,2),
 	Detalle_Propuesta_Hospedaje_Subtotal DECIMAL(18,2)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Canal_Venta
 CREATE TABLE [NULL_POINTERS].[Canal_Venta](
 	Canal_Venta_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Canal_Venta_Descripcion NVARCHAR(255)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Venta
@@ -261,14 +261,14 @@ CREATE TABLE [NULL_POINTERS].[Venta](
 	Venta_Subtotal DECIMAL NOT NULL,     
 	Venta_Descuento DECIMAL,     
 	Venta_Importe_Total DECIMAL   
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Venta_Propuesta
 CREATE TABLE [NULL_POINTERS].[Venta_Propuesta](
 	Venta_Nro_Venta BIGINT NOT NULL,
 	Propuesta_Nro_Propuesta	BIGINT NOT NULL
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Venta_Vuelo
@@ -279,7 +279,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo](
 	Detalle_Venta_Vuelo_Cantidad_Pasajes INT,
 	Detalle_Venta_Vuelo_Precio_Unitario DECIMAL(18,2),
 	Detalle_Venta_Vuelo_Subtotal DECIMAL(18,2)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Venta_Hospedaje
@@ -292,7 +292,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje](
 	Detalle_Venta_Hospedaje_Cantidad INT,
 	Detalle_Venta_Hospedaje_Precio_Unitario DECIMAL(18,2),
 	Detalle_Venta_Hospedaje_Subtotal DECIMAL(18,2)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Venta_Excursion
@@ -304,7 +304,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Excursion](
 	Detalle_Venta_Excursion_Cant INT,
 	Detalle_Venta_Excursion_Precio_Unitario DECIMAL,
 	Detalle_Venta_Excursion_Subtotal DECIMAL
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Encuesta
@@ -314,14 +314,14 @@ CREATE TABLE [NULL_POINTERS].[Encuesta](
 	Agente_Legajo BIGINT NOT NULL,
 	Encuesta_Fecha_Encuesta DATE,
 	Encuesta_Comentarios NVARCHAR(MAX)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Aspecto
 CREATE TABLE [NULL_POINTERS].[Aspecto](
 	Aspecto_Id BIGINT IDENTITY(1,1) NOT NULL,
 	Aspecto_Aspecto NVARCHAR(255)
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 --Detalle_Encuesta
@@ -329,7 +329,7 @@ CREATE TABLE [NULL_POINTERS].[Detalle_Encuesta](
 	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
 	Aspecto_Id BIGINT NOT NULL,
 	Detalle_Encuesta_Puntaje INT
-) ON [PRIMARY]
+) ON [PRIMARY];
 GO
 
 -------------------- Creación de Primary Keys (PK) ---------------------------
@@ -1361,11 +1361,11 @@ BEGIN
 	SELECT DISTINCT 
 		M.Propuesta_Nro_Propuesta, 
 		H.Habitacion_Id, 
-		M.Detalle_Propuesta_Hospedaje_Fecha_Desde, 
-		M.Detalle_Propuesta_Hospedaje_Fecha_Hasta, 
-		M.Detalle_Propuesta_Hospedaje_Cant, 
-		M.Detalle_Propuesta_Hospedaje_Precio, 
-		M.Detalle_Propuesta_Hospedaje_Subtotal
+		MAX(M.Detalle_Propuesta_Hospedaje_Fecha_Desde), 
+		MAX(M.Detalle_Propuesta_Hospedaje_Fecha_Hasta), 
+		MAX(M.Detalle_Propuesta_Hospedaje_Cant), 
+		MAX(M.Detalle_Propuesta_Hospedaje_Precio), 
+		MAX(M.Detalle_Propuesta_Hospedaje_Subtotal)
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Hospedaje] HOS 
 		ON HOS.Hospedaje_Nombre = M.Hospedaje_Nombre
@@ -1373,7 +1373,10 @@ BEGIN
 		ON H.Hospedaje_Id = HOS.Hospedaje_Id  
 			AND H.Habitacion_Nombre = M.Habitacion_Nombre
 	WHERE M.Propuesta_Nro_Propuesta IS NOT NULL
-		AND M.Habitacion_Nombre IS NOT NULL;
+		AND M.Habitacion_Nombre IS NOT NULL
+	GROUP BY
+		M.Propuesta_Nro_Propuesta,
+		H.Habitacion_Id;
 END
 GO
 
