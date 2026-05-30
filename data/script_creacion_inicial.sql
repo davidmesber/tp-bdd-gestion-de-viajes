@@ -135,6 +135,7 @@ GO
 --Hospedaje
 CREATE TABLE [NULL_POINTERS].[Hospedaje] (
 	Hospedaje_Id BIGINT IDENTITY(1,1) NOT NULL,
+	Ciudad_Id bigint NOT NULL,
 	Hospedaje_Nombre NVARCHAR(255) NOT NULL,
 	Hospedaje_Direccion NVARCHAR(255),
 	Hospedaje_Incluye_Desayuno BIT,
@@ -477,6 +478,11 @@ FOREIGN KEY (Hospedaje_Id) REFERENCES [NULL_POINTERS].[Hospedaje](Hospedaje_Id);
 ALTER TABLE [NULL_POINTERS].[Excursion]
 ADD CONSTRAINT FK_Excursion_Proveedor
 FOREIGN KEY (Proveedor_Id) REFERENCES [NULL_POINTERS].[Proveedor](Proveedor_Id);
+
+-- Hospedaje
+ALTER TABLE [NULL_POINTERS].[Hospedaje]
+ADD CONSTRAINT FK_Hospedaje_Ciudad
+FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
 
 -- Solicitud
 ALTER TABLE [NULL_POINTERS].[Solicitud]
@@ -1008,6 +1014,7 @@ BEGIN
 
 	INSERT INTO [NULL_POINTERS].[Hospedaje]
 	(
+		Ciudad_Id,
 		Hospedaje_Nombre,
 		Hospedaje_Direccion,
 		Hospedaje_Incluye_Desayuno,
@@ -1016,12 +1023,19 @@ BEGIN
 	)
 
 	SELECT DISTINCT
+		C.Ciudad_Id,
 		M.Hospedaje_Nombre,
+		M.Hospedaje_Ciudad,
 		M.Hospedaje_Direccion,
 		M.Hospedaje_Incluye_Desayuno,
 		M.Hospedaje_Check_In,
 		M.Hospedaje_Check_Out
 	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Pais] P
+		ON P.Pais_Nombre = M.Hospedaje_Pais
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre COLLATE Latin1_General_CI_AI = M.Hospedaje_Ciudad COLLATE Latin1_General_CI_AI
+			AND C.Pais_Id = P.Pais_Id
 	WHERE M.Hospedaje_Nombre IS NOT NULL
 
 END
