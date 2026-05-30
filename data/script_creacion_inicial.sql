@@ -271,6 +271,42 @@ CREATE TABLE [NULL_POINTERS].[Venta_Propuesta](
 ) ON [PRIMARY]
 GO
 
+--Detalle_Venta_Vuelo
+CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo](
+	Detalle_Venta_Vuelo_Cod_Reserva NVARCHAR(255) NOT NULL,
+	Venta_Nro_Venta BIGINT NOT NULL,
+	Vuelo_Id BIGINT NOT NULL,
+	Detalle_Venta_Vuelo_Cantidad_Pasajes INT,
+	Detalle_Venta_Vuelo_Precio_Unitario DECIMAL(18,2),
+	Detalle_Venta_Vuelo_Subtotal DECIMAL(18,2)
+) ON [PRIMARY]
+GO
+
+--Detalle_Venta_Hospedaje
+CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje](
+	Detalle_Venta_Hospedaje_Cod_Reserva NVARCHAR(255) NOT NULL,
+	Venta_Nro_Venta BIGINT NOT NULL,
+	Habitacion_Id BIGINT NOT NULL,
+	Detalle_Venta_Hospedaje_Fecha_Desde DATE,
+	Detalle_Venta_Hospedaje_Fecha_Hasta DATE,
+	Detalle_Venta_Hospedaje_Cantidad INT,
+	Detalle_Venta_Hospedaje_Precio_Unitario DECIMAL(18,2),
+	Detalle_Venta_Hospedaje_Subtotal DECIMAL(18,2)
+) ON [PRIMARY]
+GO
+
+--Detalle_Venta_Excursion
+CREATE TABLE [NULL_POINTERS].[Detalle_Venta_Excursion](
+	Detalle_Venta_Excursion_Cod_Reserva NVARCHAR(255) NOT NULL,
+	Venta_Nro_Venta BIGINT NOT NULL,
+	Excursion_Id BIGINT NOT NULL,
+	Detalle_Venta_Excursion_Fecha_Reserva DATE,
+	Detalle_Venta_Excursion_Cant INT,
+	Detalle_Venta_Excursion_Precio_Unitario DECIMAL,
+	Detalle_Venta_Excursion_Subtotal DECIMAL
+) ON [PRIMARY]
+GO
+
 --Encuesta
 CREATE TABLE [NULL_POINTERS].[Encuesta](
 	Encuesta_Codigo_Encuesta BIGINT NOT NULL,
@@ -398,6 +434,18 @@ ADD CONSTRAINT PK_Venta PRIMARY KEY (Venta_Nro_Venta);
 ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
 ADD CONSTRAINT PK_Venta_Propuesta PRIMARY KEY (Venta_Nro_Venta, Propuesta_Nro_Propuesta);
 
+--Detalle_Venta_Vuelo
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo]
+ADD CONSTRAINT PK_Detalle_Venta_Vuelo PRIMARY KEY (Detalle_Venta_Vuelo_Cod_Reserva);
+
+--Detalle_Venta_Hospedaje
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje]
+ADD CONSTRAINT PK_Detalle_Venta_Hospedaje PRIMARY KEY (Detalle_Venta_Hospedaje_Cod_Reserva);
+
+--Detalle_Venta_Excursion
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Excursion]
+ADD CONSTRAINT PK_Detalle_Venta_Excursion PRIMARY KEY (Detalle_Venta_Excursion_Cod_Reserva);
+
 --Encuesta
 ALTER TABLE [NULL_POINTERS].[Encuesta]
 ADD CONSTRAINT PK_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta);
@@ -469,6 +517,11 @@ ALTER TABLE [NULL_POINTERS].[Vuelo]
 ADD CONSTRAINT FK_Vuelo_Aeropuerto_Llegada
 FOREIGN KEY (Aeropuerto_Llegada_Codigo) REFERENCES [NULL_POINTERS].[Aeropuerto](Aeropuerto_Codigo);
 
+-- Hospedaje
+ALTER TABLE [NULL_POINTERS].[Hospedaje]
+ADD CONSTRAINT FK_Hospedaje_Ciudad
+FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
+
 -- Habitacion
 ALTER TABLE [NULL_POINTERS].[Habitacion]
 ADD CONSTRAINT FK_Habitacion_Hospedaje
@@ -478,11 +531,6 @@ FOREIGN KEY (Hospedaje_Id) REFERENCES [NULL_POINTERS].[Hospedaje](Hospedaje_Id);
 ALTER TABLE [NULL_POINTERS].[Excursion]
 ADD CONSTRAINT FK_Excursion_Proveedor
 FOREIGN KEY (Proveedor_Id) REFERENCES [NULL_POINTERS].[Proveedor](Proveedor_Id);
-
--- Hospedaje
-ALTER TABLE [NULL_POINTERS].[Hospedaje]
-ADD CONSTRAINT FK_Hospedaje_Ciudad
-FOREIGN KEY (Ciudad_Id) REFERENCES [NULL_POINTERS].[Ciudad](Ciudad_Id);
 
 -- Solicitud
 ALTER TABLE [NULL_POINTERS].[Solicitud]
@@ -558,6 +606,33 @@ FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
 ALTER TABLE [NULL_POINTERS].[Venta_Propuesta]
 ADD CONSTRAINT FK_Venta_Propuesta_Propuesta
 FOREIGN KEY (Propuesta_Nro_Propuesta) REFERENCES [NULL_POINTERS].[Propuesta]
+
+--Detalle_Venta_Vuelo
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Venta_Vuelo_Venta
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Vuelo]
+ADD CONSTRAINT FK_Detalle_Venta_Vuelo_Vuelo
+FOREIGN KEY (Vuelo_Id) REFERENCES [NULL_POINTERS].[Vuelo]
+
+--Detalle_Venta_Hospedaje
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Venta_Hospedaje_Venta
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Hospedaje]
+ADD CONSTRAINT FK_Detalle_Venta_Hospedaje_Habitacion
+FOREIGN KEY (Habitacion_Id) REFERENCES [NULL_POINTERS].[Habitacion]
+
+--Detalle_Venta_Excursion
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Excursion]
+ADD CONSTRAINT FK_Detalle_Venta_Excursion_Venta
+FOREIGN KEY (Venta_Nro_Venta) REFERENCES [NULL_POINTERS].[Venta]
+
+ALTER TABLE [NULL_POINTERS].[Detalle_Venta_Excursion]
+ADD CONSTRAINT FK_Detalle_Venta_Excursion_Excursion
+FOREIGN KEY (Excursion_Id) REFERENCES [NULL_POINTERS].[Excursion]
 
 --Encuesta
 ALTER TABLE [NULL_POINTERS].[Encuesta]
@@ -734,20 +809,6 @@ BEGIN
 END;
 GO
 
---Medio de Pago
-CREATE PROCEDURE [NULL_POINTERS].[Migrar_Medio_Pago]
-AS
-BEGIN
-    INSERT INTO [NULL_POINTERS].[Medio_Pago] (
-        Medio_Pago_Descripcion
-    )
-
-	SELECT DISTINCT Venta_Medio_Pago
-	FROM gd_esquema.Maestra
-	WHERE Venta_Medio_Pago IS NOT NULL
-END;
-GO
-
 --Agencia
 CREATE PROCEDURE [NULL_POINTERS].[Migrar_Agencia]
 AS
@@ -773,40 +834,6 @@ BEGIN
 		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Agencia_Localidad COLLATE Latin1_General_CI_AI 
 			AND loc.Provincia_Id = prov.Provincia_Id
 	WHERE m.Agencia_Nro_Agencia IS NOT NULL
-END;
-GO
-
---Cliente
-CREATE PROCEDURE [NULL_POINTERS].[Migrar_Cliente]
-AS
-BEGIN
-    INSERT INTO [NULL_POINTERS].[Cliente] (
-        Localidad_Id,
-		Cliente_Nombre,
-		Cliente_Apellido,
-		Cliente_Dni,
-		Cliente_Fecha_Nac,
-		Cliente_Tel,
-		Cliente_Mail,
-		Cliente_Direccion
-    )
-
-	SELECT DISTINCT 
-		loc.Localidad_Id, 
-		m.Cliente_Nombre, 
-		m.Cliente_Apellido, 
-		m.Cliente_Dni, 
-		m.Cliente_Fecha_Nac, 
-		m.Cliente_Tel, 
-		REPLACE(m.Cliente_Mail, ' ', '') AS Cliente_Mail,
-		m.Cliente_Direccion
-	FROM gd_esquema.Maestra m
-	JOIN [NULL_POINTERS].[Provincia] prov
-		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Provincia COLLATE Latin1_General_CI_AI
-	JOIN [NULL_POINTERS].[Localidad] loc
-		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Localidad COLLATE Latin1_General_CI_AI 
-			AND loc.Provincia_Id = prov.Provincia_Id
-	WHERE loc.Localidad_Id IS NOT NULL AND m.Cliente_Dni IS NOT NULL
 END;
 GO
 
@@ -845,6 +872,54 @@ BEGIN
 		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Agente_Localidad COLLATE Latin1_General_CI_AI 
 			AND loc.Provincia_Id = prov.Provincia_Id
 	WHERE loc.Localidad_Id IS NOT NULL AND m.Agente_Dni IS NOT NULL 
+END;
+GO
+
+--Cliente
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Cliente]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Cliente] (
+        Localidad_Id,
+		Cliente_Nombre,
+		Cliente_Apellido,
+		Cliente_Dni,
+		Cliente_Fecha_Nac,
+		Cliente_Tel,
+		Cliente_Mail,
+		Cliente_Direccion
+    )
+
+	SELECT DISTINCT 
+		loc.Localidad_Id, 
+		m.Cliente_Nombre, 
+		m.Cliente_Apellido, 
+		m.Cliente_Dni, 
+		m.Cliente_Fecha_Nac, 
+		m.Cliente_Tel, 
+		REPLACE(m.Cliente_Mail, ' ', '') AS Cliente_Mail,
+		m.Cliente_Direccion
+	FROM gd_esquema.Maestra m
+	JOIN [NULL_POINTERS].[Provincia] prov
+		ON prov.Provincia_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Provincia COLLATE Latin1_General_CI_AI
+	JOIN [NULL_POINTERS].[Localidad] loc
+		ON loc.Localidad_Nombre COLLATE Latin1_General_CI_AI = m.Cliente_Localidad COLLATE Latin1_General_CI_AI 
+			AND loc.Provincia_Id = prov.Provincia_Id
+	WHERE loc.Localidad_Id IS NOT NULL AND m.Cliente_Dni IS NOT NULL
+END;
+GO
+
+--Medio de Pago
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Medio_Pago]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Medio_Pago] (
+        Medio_Pago_Descripcion
+    )
+
+	SELECT DISTINCT Venta_Medio_Pago
+	FROM gd_esquema.Maestra
+	WHERE Venta_Medio_Pago IS NOT NULL
 END;
 GO
 
@@ -909,31 +984,6 @@ BEGIN
 END
 GO
 
---Proveedor
-GO
-CREATE PROCEDURE [NULL_POINTERS].[Migrar_Proveedor]
-AS
-BEGIN
-
-	INSERT INTO [NULL_POINTERS].[Proveedor]
-	(
-		Proveedor_Nombre,
-		Proveedor_Telefono,
-		Proveedor_Mail
-	)
-
-	SELECT DISTINCT
-		M.Proveedor_Nombre,
-		M.Proveedor_Telefono,
-		REPLACE(M.Proveedor_Mail, ' ', '') AS Proveedor_Mail --Elimina espacios en blanco dentro del campo Mail
-	FROM gd_esquema.Maestra M
-	WHERE M.Proveedor_Nombre IS NOT NULL
-		AND M.Proveedor_Telefono IS NOT NULL
-		AND M.Proveedor_Mail IS NOT NULL
-
-END
-GO
-
 --Aerolinea
 GO
 CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aerolinea]
@@ -970,38 +1020,46 @@ BEGIN
 END
 GO
 
---Excursion
+--Vuelo
 GO
-CREATE PROCEDURE [NULL_POINTERS].[Migrar_Excursion]
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Vuelo]
 AS
 BEGIN
 
-	INSERT INTO [NULL_POINTERS].[Excursion]
+	INSERT INTO [NULL_POINTERS].[Vuelo]
 	(
-		Proveedor_Id,
-		Excursion_Nombre,
-		Excursion_Descripcion,
-		Excursion_Horario,
-		Excursion_Duracion,
-		Excursion_Precio
+		Aerolinea_Codigo,
+		Aeropuerto_Salida_Codigo,
+		Aeropuerto_Llegada_Codigo,
+		Vuelo_Fecha_Salida,
+		Vuelo_Horario_Salida,
+		Vuelo_Fecha_Llegada,
+		Vuelo_Horario_Llegada,
+		Vuelo_Duracion,
+		Vuelo_Precio,
+		Vuelo_Incluye_Carry,
+		Vuelo_Incluye_Valija
 	)
 
 	SELECT DISTINCT
-		P.Proveedor_Id,
-		M.Excursion_Nombre,
-		M.Excursion_Descripcion,
-		M.Excursion_Horario,
-		M.Excursion_Duracion,
-		M.Excursion_Precio
+		M.Aerolinea_Codigo,
+		M.Aeropuerto_Salida_Codigo,
+		M.Aeropuerto_Llegada_Codigo,
+		M.Vuelo_Fecha_Salida,
+		M.Vuelo_Horario_Salida,
+		M.Vuelo_Fecha_Llegada,
+		M.Vuelo_Horario_Llegada,
+		M.Vuelo_Duracion,
+		M.Vuelo_Precio,
+		M.Vuelo_Incluye_Carry,
+		M.Vuelo_Incluye_Valija
 
 	FROM gd_esquema.Maestra M
 
-	JOIN [NULL_POINTERS].[Proveedor] P
-		ON P.Proveedor_Nombre = M.Proveedor_Nombre
-		AND P.Proveedor_Telefono = M.Proveedor_Telefono
-		AND P.Proveedor_Mail = REPLACE(M.Proveedor_Mail, ' ', '')
-
-	WHERE M.Excursion_Nombre IS NOT NULL
+	WHERE M.Aerolinea_Codigo IS NOT NULL
+		AND M.Aeropuerto_Salida_Codigo IS NOT NULL
+		AND M.Aeropuerto_Llegada_Codigo IS NOT NULL
+		AND M.Vuelo_Fecha_Salida IS NOT NULL
 
 END
 GO
@@ -1070,50 +1128,66 @@ BEGIN
 END
 GO
 
---Vuelo
+--Proveedor
 GO
-CREATE PROCEDURE [NULL_POINTERS].[Migrar_Vuelo]
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Proveedor]
 AS
 BEGIN
 
-	INSERT INTO [NULL_POINTERS].[Vuelo]
+	INSERT INTO [NULL_POINTERS].[Proveedor]
 	(
-		Aerolinea_Codigo,
-		Aeropuerto_Salida_Codigo,
-		Aeropuerto_Llegada_Codigo,
-		Vuelo_Fecha_Salida,
-		Vuelo_Horario_Salida,
-		Vuelo_Fecha_Llegada,
-		Vuelo_Horario_Llegada,
-		Vuelo_Duracion,
-		Vuelo_Precio,
-		Vuelo_Incluye_Carry,
-		Vuelo_Incluye_Valija
+		Proveedor_Nombre,
+		Proveedor_Telefono,
+		Proveedor_Mail
 	)
 
 	SELECT DISTINCT
-		M.Aerolinea_Codigo,
-		M.Aeropuerto_Salida_Codigo,
-		M.Aeropuerto_Llegada_Codigo,
-		M.Vuelo_Fecha_Salida,
-		M.Vuelo_Horario_Salida,
-		M.Vuelo_Fecha_Llegada,
-		M.Vuelo_Horario_Llegada,
-		M.Vuelo_Duracion,
-		M.Vuelo_Precio,
-		M.Vuelo_Incluye_Carry,
-		M.Vuelo_Incluye_Valija
-
+		M.Proveedor_Nombre,
+		M.Proveedor_Telefono,
+		REPLACE(M.Proveedor_Mail, ' ', '') AS Proveedor_Mail --Elimina espacios en blanco dentro del campo Mail
 	FROM gd_esquema.Maestra M
-
-	WHERE M.Aerolinea_Codigo IS NOT NULL
-		AND M.Aeropuerto_Salida_Codigo IS NOT NULL
-		AND M.Aeropuerto_Llegada_Codigo IS NOT NULL
-		AND M.Vuelo_Fecha_Salida IS NOT NULL
+	WHERE M.Proveedor_Nombre IS NOT NULL
+		AND M.Proveedor_Telefono IS NOT NULL
+		AND M.Proveedor_Mail IS NOT NULL
 
 END
 GO
 
+--Excursion
+GO
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Excursion]
+AS
+BEGIN
+
+	INSERT INTO [NULL_POINTERS].[Excursion]
+	(
+		Proveedor_Id,
+		Excursion_Nombre,
+		Excursion_Descripcion,
+		Excursion_Horario,
+		Excursion_Duracion,
+		Excursion_Precio
+	)
+
+	SELECT DISTINCT
+		P.Proveedor_Id,
+		M.Excursion_Nombre,
+		M.Excursion_Descripcion,
+		M.Excursion_Horario,
+		M.Excursion_Duracion,
+		M.Excursion_Precio
+
+	FROM gd_esquema.Maestra M
+
+	JOIN [NULL_POINTERS].[Proveedor] P
+		ON P.Proveedor_Nombre = M.Proveedor_Nombre
+		AND P.Proveedor_Telefono = M.Proveedor_Telefono
+		AND P.Proveedor_Mail = REPLACE(M.Proveedor_Mail, ' ', '')
+
+	WHERE M.Excursion_Nombre IS NOT NULL
+
+END
+GO
 
 --Solicitud
 GO
@@ -1156,10 +1230,8 @@ BEGIN
 		ON A.Agente_Legajo = M.Agente_Legajo
 
 	WHERE M.Solicitud_Nro_Solicitud IS NOT NULL
---No habría que agregar los Nro de solicitud que están dentro de detalle_solicitud?
 END
 GO
-
 
 --Detalle_Solicitud
 CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Solicitud] 
@@ -1265,6 +1337,7 @@ BEGIN
         AND V.Aerolinea_Codigo = M.Aerolinea_Codigo
 	WHERE M.Propuesta_Nro_Propuesta IS NOT NULL 
 		AND M.Aerolinea_Codigo IS NOT NULL
+		AND M.Detalle_Propuesta_Vuelo_Precio IS NOT NULL
 	GROUP BY
 		M.Propuesta_Nro_Propuesta, 
         V.Vuelo_Id;
@@ -1375,6 +1448,123 @@ BEGIN
 END
 GO
 
+--Detalle_Venta_Vuelo
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Venta_Vuelo]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Venta_Vuelo] (
+		Detalle_Venta_Vuelo_Cod_Reserva, 
+		Venta_Nro_Venta,
+		Vuelo_Id, 
+		Detalle_Venta_Vuelo_Cantidad_Pasajes, 
+		Detalle_Venta_Vuelo_Precio_Unitario, 
+		Detalle_Venta_Vuelo_Subtotal
+	)
+	
+	SELECT
+		M.Detalle_Venta_Vuelo_Cod_Reserva, 
+		M.Venta_Nro_Venta,
+		V.Vuelo_Id,
+		MAX(M.Detalle_Venta_Vuelo_Cantidad_Pasajes), 
+		MAX(M.Detalle_Venta_Vuelo_Precio_Unitario), 
+		MAX(M.Detalle_Venta_Vuelo_Subtotal)
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Vuelo] V
+		ON V.Vuelo_Fecha_Salida = M.Vuelo_Fecha_Salida
+        AND V.Vuelo_Horario_Salida = M.Vuelo_Horario_Salida
+        AND V.Vuelo_Fecha_Llegada = M.Vuelo_Fecha_Llegada
+        AND V.Vuelo_Horario_Llegada = M.Vuelo_Horario_Llegada
+        AND V.Aeropuerto_Salida_Codigo = M.Aeropuerto_Salida_Codigo 
+        AND V.Aeropuerto_Llegada_Codigo = M.Aeropuerto_Llegada_Codigo
+        AND V.Aerolinea_Codigo = M.Aerolinea_Codigo
+	WHERE M.Detalle_Venta_Vuelo_Cod_Reserva IS NOT NULL 
+		AND M.Aerolinea_Codigo IS NOT NULL
+		AND M.Detalle_Venta_Vuelo_Precio_Unitario IS NOT NULL
+	GROUP BY
+		M.Detalle_Venta_Vuelo_Cod_Reserva,
+		M.Venta_Nro_Venta, 
+        V.Vuelo_Id;
+END
+GO
+
+--Detalle_Venta_Hospedaje
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Venta_Hospedaje]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[Detalle_Venta_Hospedaje] (
+        Detalle_Venta_Hospedaje_Cod_Reserva, 
+        Venta_Nro_Venta,
+        Habitacion_Id,
+        Detalle_Venta_Hospedaje_Fecha_Desde,
+        Detalle_Venta_Hospedaje_Fecha_Hasta,
+        Detalle_Venta_Hospedaje_Cantidad,
+        Detalle_Venta_Hospedaje_Precio_Unitario,
+        Detalle_Venta_Hospedaje_Subtotal
+    )
+    
+    SELECT
+        M.Detalle_Venta_Hospedaje_Cod_Reserva, 
+        M.Venta_Nro_Venta,
+        H.Habitacion_Id,
+        MAX(M.Detalle_Venta_Hospedaje_Fecha_Desde),
+        MAX(M.Detalle_Venta_Hospedaje_Fecha_Hasta),
+        MAX(M.Detalle_Venta_Hospedaje_Cantidad),
+        MAX(M.Detalle_Venta_Hospedaje_Precio_Unitario), 
+        MAX(M.Detalle_Venta_Hospedaje_Subtotal)
+    FROM gd_esquema.Maestra M
+    JOIN [NULL_POINTERS].[Hospedaje] HOS 
+        ON HOS.Hospedaje_Nombre = M.Hospedaje_Nombre
+    JOIN [NULL_POINTERS].[Habitacion] H 
+        ON H.Habitacion_Nombre = M.Habitacion_Nombre
+			AND H.Hospedaje_Id = HOS.Hospedaje_Id 
+    WHERE M.Detalle_Venta_Hospedaje_Cod_Reserva IS NOT NULL 
+        AND M.Venta_Nro_Venta IS NOT NULL
+        AND M.Detalle_Venta_Hospedaje_Precio_Unitario IS NOT NULL
+    GROUP BY
+        M.Detalle_Venta_Hospedaje_Cod_Reserva,
+        M.Venta_Nro_Venta, 
+        H.Habitacion_Id;
+END
+GO
+
+--Detalle_Venta_Excursion
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Venta_Excursion]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Venta_Excursion] (
+		Detalle_Venta_Excursion_Cod_Reserva, 
+		Venta_Nro_Venta,
+		Excursion_Id,
+		Detalle_Venta_Excursion_Fecha_Reserva,
+		Detalle_Venta_Excursion_Cant,
+		Detalle_Venta_Excursion_Precio_Unitario,
+		Detalle_Venta_Excursion_Subtotal
+	)
+	
+	SELECT
+		M.Detalle_Venta_Excursion_Cod_Reserva,
+		M.Venta_Nro_Venta,
+		E.Excursion_Id,
+		MAX(M.Detalle_Venta_Excursion_Fecha_Reserva),
+		MAX(M.Detalle_Venta_Excursion_Cant),
+		MAX(M.Detalle_Venta_Excursion_Precio_Unitario),
+		MAX(M.Detalle_Venta_Excursion_Subtotal)
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Proveedor] P
+		ON P.Proveedor_Nombre = M.Proveedor_Nombre
+	JOIN [NULL_POINTERS].[Excursion] E
+		ON E.Excursion_Nombre = M.Excursion_Nombre
+			AND E.Proveedor_Id = P.Proveedor_Id
+	WHERE M.Detalle_Venta_Excursion_Cod_Reserva IS NOT NULL 
+		AND M.Venta_Nro_Venta IS NOT NULL
+		AND M.Detalle_Venta_Excursion_Precio_Unitario IS NOT NULL
+	GROUP BY
+		M.Detalle_Venta_Excursion_Cod_Reserva,
+		M.Venta_Nro_Venta, 
+        E.Excursion_Id;
+END
+GO
+
 --Encuesta
 CREATE PROCEDURE [NULL_POINTERS].[Migrar_Encuesta]
 AS
@@ -1423,11 +1613,13 @@ AS
 BEGIN
 	INSERT INTO [NULL_POINTERS].[Detalle_Encuesta] (
 		Encuesta_Codigo_Encuesta, 
-		Aspecto_Id
+		Aspecto_Id,
+		Detalle_Encuesta_Puntaje
 	)
 	SELECT DISTINCT 
 		M.Encuesta_Codigo_Encuesta,
-		A.Aspecto_Id
+		A.Aspecto_Id,
+		M.Detalle_Encuesta_Puntaje
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Aspecto] A
 		ON M.Aspecto_Aspecto = A.Aspecto_Aspecto
@@ -1439,31 +1631,33 @@ GO
 -------------------- Ejecución de Procedures ---------------------------
 
 EXEC [NULL_POINTERS].[Migrar_Pais];
-EXEC [NULL_POINTERS].[Migrar_Provincia];
 EXEC [NULL_POINTERS].[Migrar_Ciudad];
+EXEC [NULL_POINTERS].[Migrar_Provincia];
 EXEC [NULL_POINTERS].[Migrar_Localidad];
-EXEC [NULL_POINTERS].[Migrar_Medio_Pago];
 EXEC [NULL_POINTERS].[Migrar_Agencia];
-EXEC [NULL_POINTERS].[Migrar_Cliente];
 EXEC [NULL_POINTERS].[Migrar_Agente];
+EXEC [NULL_POINTERS].[Migrar_Cliente];
+EXEC [NULL_POINTERS].[Migrar_Medio_Pago];
 EXEC [NULL_POINTERS].[Migrar_Aeropuerto]
 EXEC [NULL_POINTERS].[Migrar_Alianza]
-EXEC [NULL_POINTERS].[Migrar_Proveedor]
 EXEC [NULL_POINTERS].[Migrar_Aerolinea]
-EXEC [NULL_POINTERS].[Migrar_Excursion]
+EXEC [NULL_POINTERS].[Migrar_Vuelo]
 EXEC [NULL_POINTERS].[Migrar_Hospedaje]
 EXEC [NULL_POINTERS].[Migrar_Habitacion]
-EXEC [NULL_POINTERS].[Migrar_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Proveedor]
+EXEC [NULL_POINTERS].[Migrar_Excursion]
 EXEC [NULL_POINTERS].[Migrar_Solicitud]
-
 EXEC [NULL_POINTERS].[Migrar_Detalle_Solicitud]
 EXEC [NULL_POINTERS].[Migrar_Estado_Propuesta]
 EXEC [NULL_POINTERS].[Migrar_Propuesta]
 EXEC [NULL_POINTERS].[Migrar_Detalle_Propuesta_Vuelo]
-EXEC [NULL_POINTERS].[Migrar_Detalle_Propuesta_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Propuesta_Hospedaje]
 EXEC [NULL_POINTERS].[Migrar_Canal_Venta]
 EXEC [NULL_POINTERS].[Migrar_Venta]
 EXEC [NULL_POINTERS].[Migrar_Venta_Propuesta]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Venta_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Venta_Hospedaje]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Venta_Excursion]
 EXEC [NULL_POINTERS].[Migrar_Encuesta]
 EXEC [NULL_POINTERS].[Migrar_Aspecto]
 EXEC [NULL_POINTERS].[Migrar_Detalle_Encuesta]
