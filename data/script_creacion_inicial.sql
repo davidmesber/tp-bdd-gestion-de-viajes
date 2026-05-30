@@ -1358,7 +1358,7 @@ BEGIN
 		Detalle_Propuesta_Hospedaje_Subtotal
 	)
 	
-	SELECT DISTINCT 
+	SELECT 
 		M.Propuesta_Nro_Propuesta, 
 		H.Habitacion_Id, 
 		MAX(M.Detalle_Propuesta_Hospedaje_Fecha_Desde), 
