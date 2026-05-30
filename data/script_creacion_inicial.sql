@@ -1025,14 +1025,13 @@ BEGIN
 	SELECT DISTINCT
 		C.Ciudad_Id,
 		M.Hospedaje_Nombre,
-		M.Hospedaje_Ciudad,
 		M.Hospedaje_Direccion,
 		M.Hospedaje_Incluye_Desayuno,
 		M.Hospedaje_Check_In,
 		M.Hospedaje_Check_Out
 	FROM gd_esquema.Maestra M
 	JOIN [NULL_POINTERS].[Pais] P
-		ON P.Pais_Nombre = M.Hospedaje_Pais
+		ON P.Pais_Nombre COLLATE Latin1_General_CI_AI = M.Hospedaje_Pais COLLATE Latin1_General_CI_AI
 	JOIN [NULL_POINTERS].[Ciudad] C
 		ON C.Ciudad_Nombre COLLATE Latin1_General_CI_AI = M.Hospedaje_Ciudad COLLATE Latin1_General_CI_AI
 			AND C.Pais_Id = P.Pais_Id
@@ -1157,32 +1156,285 @@ BEGIN
 		ON A.Agente_Legajo = M.Agente_Legajo
 
 	WHERE M.Solicitud_Nro_Solicitud IS NOT NULL
+--No habría que agregar los Nro de solicitud que están dentro de detalle_solicitud?
+END
+GO
+
+
+--Detalle_Solicitud
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Solicitud] 
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Solicitud] (
+		Solicitud_Nro_Solicitud, 
+		Ciudad_Id, 
+		Detalle_Solicitud_Cant_Dias_Aprox, 
+		Detalle_Solicitud_Observaciones
+	)
+
+	SELECT DISTINCT 
+		M.Solicitud_Nro_Solicitud,
+		C.Ciudad_Id,
+		M.Detalle_Solicitud_Cant_Dias_Aprox,
+		M.Detalle_Solicitud_Observaciones
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Ciudad] C
+		ON C.Ciudad_Nombre = M.Detalle_Solicitud_Ciudad
+	WHERE M.Solicitud_Nro_Solicitud IS NOT NULL;
+END
+GO
+
+--Estado_Propuesta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Estado_Propuesta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Estado_Propuesta](
+		Estado_Propuesta_Descripcion
+	)
+
+	SELECT DISTINCT Propuesta_Estado
+	FROM gd_esquema.Maestra
+	WHERE Propuesta_Estado IS NOT NULL;
+END
+GO
+
+--Propuesta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Propuesta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Propuesta] (
+		Propuesta_Nro_Propuesta, 
+		Solicitud_Nro_Solicitud, 
+		Agente_Legajo,
+		Estado_Propuesta_Id, 
+		Propuesta_Fecha_Emision,
+		Propuesta_Vigencia_Hasta, 
+		Propuesta_Fecha_Desde, 
+		Propuesta_Fecha_Hasta,
+		Propuesta_Subtotal, 
+		Propuesta_Descuento, 
+		Propuesta_Importe_Total
+	)
+
+	SELECT DISTINCT 
+		M.Propuesta_Nro_Propuesta,
+		M.Solicitud_Nro_Solicitud,
+		M.Agente_Legajo,
+		EP.Estado_Propuesta_Id,  
+		M.Propuesta_Fecha_Emision,
+		M.Propuesta_Vigencia_Hasta,
+		M.Propuesta_Fecha_Desde,
+		M.Propuesta_Fecha_Hasta,
+		M.Propuesta_Subtotal,
+		M.Propuesta_Descuento,
+		M.Propuesta_Importe_Total
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Estado_Propuesta] EP 
+		ON EP.Estado_Propuesta_Descripcion = M.Propuesta_Estado
+	WHERE M.Propuesta_Nro_Propuesta IS NOT NULL;
 
 END
 GO
 
---Detalle_Solicitud
-
---Estado_Propuesta
-
---Propuesta
-
 --Detalle_Propuesta_Vuelo
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Propuesta_Vuelo]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Propuesta_Vuelo] (
+		Propuesta_Nro_Propuesta, 
+		Vuelo_Id, 
+		Detalle_Propuesta_Vuelo_Cant_Pasajes, 
+		Detalle_Propuesta_Vuelo_Precio, 
+		Detalle_Propuesta_Vuelo_Subtotal
+	)
+	
+	SELECT
+		M.Propuesta_Nro_Propuesta, 
+		V.Vuelo_Id,
+		MAX(M.Detalle_Propuesta_Vuelo_Cant_Pasajes), 
+		MAX(M.Detalle_Propuesta_Vuelo_Precio), 
+		MAX(M.Detalle_Propuesta_Vuelo_Subtotal)
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Vuelo] V
+		ON V.Vuelo_Fecha_Salida = M.Vuelo_Fecha_Salida
+        AND V.Vuelo_Horario_Salida = M.Vuelo_Horario_Salida
+        AND V.Vuelo_Fecha_Llegada = M.Vuelo_Fecha_Llegada
+        AND V.Vuelo_Horario_Llegada = M.Vuelo_Horario_Llegada
+        AND V.Aeropuerto_Salida_Codigo = M.Aeropuerto_Salida_Codigo 
+        AND V.Aeropuerto_Llegada_Codigo = M.Aeropuerto_Llegada_Codigo
+        AND V.Aerolinea_Codigo = M.Aerolinea_Codigo
+	WHERE M.Propuesta_Nro_Propuesta IS NOT NULL 
+		AND M.Aerolinea_Codigo IS NOT NULL
+	GROUP BY
+		M.Propuesta_Nro_Propuesta, 
+        V.Vuelo_Id;
+END
+GO
 
 --Detalle_Propuesta_Hospedaje
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Propuesta_Hospedaje]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Propuesta_Hospedaje] (
+		Propuesta_Nro_Propuesta, 
+		Habitacion_Id, 
+		Detalle_Propuesta_Hospedaje_Fecha_Desde, 
+		Detalle_Propuesta_Hospedaje_Fecha_Hasta, 
+		Detalle_Propuesta_Hospedaje_Cant, 
+		Detalle_Propuesta_Hospedaje_Precio, 
+		Detalle_Propuesta_Hospedaje_Subtotal
+	)
+	
+	SELECT DISTINCT 
+		M.Propuesta_Nro_Propuesta, 
+		H.Habitacion_Id, 
+		M.Detalle_Propuesta_Hospedaje_Fecha_Desde, 
+		M.Detalle_Propuesta_Hospedaje_Fecha_Hasta, 
+		M.Detalle_Propuesta_Hospedaje_Cant, 
+		M.Detalle_Propuesta_Hospedaje_Precio, 
+		M.Detalle_Propuesta_Hospedaje_Subtotal
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Hospedaje] HOS 
+		ON HOS.Hospedaje_Nombre = M.Hospedaje_Nombre
+	JOIN [NULL_POINTERS].[Habitacion] H 
+		ON H.Hospedaje_Id = HOS.Hospedaje_Id  
+			AND H.Habitacion_Nombre = M.Habitacion_Nombre
+	WHERE M.Propuesta_Nro_Propuesta IS NOT NULL
+		AND M.Habitacion_Nombre IS NOT NULL;
+END
+GO
 
 --Canal_Venta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Canal_Venta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Canal_Venta] (
+		Canal_Venta_Descripcion
+	)
+	
+	SELECT DISTINCT Venta_Canal_Venta
+	FROM gd_esquema.Maestra
+	WHERE Venta_Canal_Venta IS NOT NULL;
+END
+GO
 
 --Venta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Venta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Venta] (
+		Venta_Nro_Venta,
+		Canal_Venta_Id, 
+		Medio_Pago_Id, 
+		Cliente_Id, 
+		Agente_Legajo, 
+		Venta_Fecha_Venta, 
+		Venta_Subtotal, 
+		Venta_Descuento, 
+		Venta_Importe_Total
+	)
+
+	SELECT DISTINCT 
+		M.Venta_Nro_Venta, 
+		CV.Canal_Venta_Id, 
+		MP.Medio_Pago_Id, 
+		CLIE.Cliente_Id, 
+		M.Agente_Legajo, 
+		M.Venta_Fecha_Venta, 
+		M.Venta_Subtotal, 
+		M.Venta_Descuento, 
+		M.Venta_Importe_Total
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Canal_Venta] CV 
+		ON M.Venta_Canal_Venta = CV.Canal_Venta_Descripcion
+	JOIN [NULL_POINTERS].[Medio_Pago] MP 
+		ON M.Venta_Medio_Pago =	MP.Medio_Pago_Descripcion
+	JOIN [NULL_POINTERS].[Cliente] CLIE 
+		ON M.Cliente_Dni = CLIE.Cliente_Dni
+			AND	M.Cliente_Nombre = CLIE.Cliente_Nombre
+			AND M.Cliente_Apellido = CLIE.Cliente_Apellido
+	WHERE M.Venta_Nro_Venta IS NOT NULL;
+
+END
+GO
 
 --Venta_Propuesta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Venta_Propuesta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Venta_Propuesta] (
+		Venta_Nro_Venta, 
+		Propuesta_Nro_Propuesta
+	)
+	SELECT DISTINCT 
+		Venta_Nro_Venta, 
+		Propuesta_Nro_Propuesta
+	FROM gd_esquema.Maestra
+	WHERE Venta_Nro_Venta IS NOT NULL 
+		AND Propuesta_Nro_Propuesta IS NOT NULL;
+END
+GO
 
 --Encuesta
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Encuesta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Encuesta] (
+		Encuesta_Codigo_Encuesta, 
+		Cliente_Id, 
+		Agente_Legajo, 
+		Encuesta_Fecha_Encuesta, 
+		Encuesta_Comentarios
+	)
+	
+	SELECT DISTINCT 
+		M.Encuesta_Codigo_Encuesta,
+		CLIE.Cliente_Id,
+		M.Agente_Legajo,
+		M.Encuesta_Fecha_Encuesta,
+		M.Encuesta_Comentarios
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Cliente] CLIE 
+		ON M.Cliente_Dni = CLIE.Cliente_Dni
+			AND	M.Cliente_Nombre = CLIE.Cliente_Nombre
+			AND M.Cliente_Apellido = CLIE.Cliente_Apellido
+	WHERE M.Encuesta_Codigo_Encuesta IS NOT NULL;
+
+END
+GO
 
 --Aspecto
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Aspecto]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Aspecto] (
+		Aspecto_Aspecto
+	)
+	
+	SELECT DISTINCT Aspecto_Aspecto
+	FROM gd_esquema.Maestra
+	WHERE Aspecto_Aspecto IS NOT NULL;
+END
+GO
 
 --Detalle_Encuesta
-
+CREATE PROCEDURE [NULL_POINTERS].[Migrar_Detalle_Encuesta]
+AS
+BEGIN
+	INSERT INTO [NULL_POINTERS].[Detalle_Encuesta] (
+		Encuesta_Codigo_Encuesta, 
+		Aspecto_Id
+	)
+	SELECT DISTINCT 
+		M.Encuesta_Codigo_Encuesta,
+		A.Aspecto_Id
+	FROM gd_esquema.Maestra M
+	JOIN [NULL_POINTERS].[Aspecto] A
+		ON M.Aspecto_Aspecto = A.Aspecto_Aspecto
+	WHERE M.Encuesta_Codigo_Encuesta IS NOT NULL
+		AND M.Aspecto_Aspecto IS NOT NULL;
+END
+GO
 
 -------------------- Ejecución de Procedures ---------------------------
 
@@ -1203,3 +1455,15 @@ EXEC [NULL_POINTERS].[Migrar_Hospedaje]
 EXEC [NULL_POINTERS].[Migrar_Habitacion]
 EXEC [NULL_POINTERS].[Migrar_Vuelo]
 EXEC [NULL_POINTERS].[Migrar_Solicitud]
+
+EXEC [NULL_POINTERS].[Migrar_Detalle_Solicitud]
+EXEC [NULL_POINTERS].[Migrar_Estado_Propuesta]
+EXEC [NULL_POINTERS].[Migrar_Propuesta]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Propuesta_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Propuesta_Vuelo]
+EXEC [NULL_POINTERS].[Migrar_Canal_Venta]
+EXEC [NULL_POINTERS].[Migrar_Venta]
+EXEC [NULL_POINTERS].[Migrar_Venta_Propuesta]
+EXEC [NULL_POINTERS].[Migrar_Encuesta]
+EXEC [NULL_POINTERS].[Migrar_Aspecto]
+EXEC [NULL_POINTERS].[Migrar_Detalle_Encuesta]
