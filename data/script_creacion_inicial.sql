@@ -406,7 +406,7 @@ ALTER TABLE [NULL_POINTERS].[Aspecto]
 ADD CONSTRAINT PK_Aspecto PRIMARY KEY (Aspecto_Id);
 
 --Detalle_Encuesta
-ALTER TABLE [NULL_POINTERS].[Encuesta]
+ALTER TABLE [NULL_POINTERS].[Detalle_Encuesta]
 ADD CONSTRAINT PK_Detalle_Encuesta PRIMARY KEY (Encuesta_Codigo_Encuesta, Aspecto_Id);
 
 
