@@ -1136,6 +1136,8 @@ BEGIN
 
 	JOIN [NULL_POINTERS].[Cliente] C
 		ON C.Cliente_Dni = M.Cliente_Dni
+		AND C.Cliente_Nombre = M.Cliente_Nombre
+        AND C.Cliente_Apellido = M.Cliente_Apellido
 
 	JOIN [NULL_POINTERS].[Agente] A
 		ON A.Agente_Legajo = M.Agente_Legajo
