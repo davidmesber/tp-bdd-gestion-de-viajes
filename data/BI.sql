@@ -507,7 +507,7 @@ GO
 ----------HECHOS-------------
 -- Tabla de Hechos de SOLICITUD
 GO
-CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Hechos_Solicitud
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud]
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Solicitud](
