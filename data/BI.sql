@@ -103,6 +103,7 @@ CREATE TABLE [NULL_POINTERS].[BI_Hechos_Propuesta] (
     Tiempo_Vigencia_Hasta_Id BIGINT,
     Tiempo_Desde_Id BIGINT,
     Tiempo_Hasta_Id BIGINT,
+    Tiempo_Solicitud_Id BIGINT,
     Estado_Propuesta_Id BIGINT,
     Propuesta_Subtotal DECIMAL(18,2),
     Propuesta_Descuento DECIMAL(18,2),
@@ -237,6 +238,10 @@ ADD CONSTRAINT FK_BI_Hechos_Propuesta_Tiempo_Hasta
 FOREIGN KEY (Tiempo_Hasta_Id) REFERENCES [NULL_POINTERS].[BI_Dim_Tiempo](Tiempo_Id);
 
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Propuesta]
+ADD CONSTRAINT FK_BI_Hechos_Propuesta_Tiempo_Solicitud
+FOREIGN KEY (Tiempo_Solicitud_Id) REFERENCES [NULL_POINTERS].[BI_Dim_Tiempo](Tiempo_Id);
+
+ALTER TABLE [NULL_POINTERS].[BI_Hechos_Propuesta]
 ADD CONSTRAINT FK_BI_Hechos_Propuesta_Estado_Propuesta
 FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[BI_Dim_Estado_Propuesta](Estado_Propuesta_Id);
 
@@ -268,8 +273,6 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Tiempo
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Dim_Tiempo];
-
     INSERT INTO [NULL_POINTERS].[BI_Dim_Tiempo](
         Año, 
         Cuatrimestre, 
@@ -443,8 +446,6 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Temporada
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Dim_Temporada];
-
     INSERT INTO [NULL_POINTERS].[BI_Dim_Temporada] (
         Temporada_Detalle
     )
@@ -452,7 +453,23 @@ BEGIN
         ('Verano'),
         ('Otoño'),
         ('Invierno'),
-        ('Primavera');
+        ('Primavera')
+END
+GO
+
+--Rango_Etario_Cliente
+GO
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Rango_Etario_Cliente
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente](
+        Rango_Detalle
+    )
+    VALUES
+        ('Menores de 25 años inclusive'),
+        ('Entre 25 y 35 años inclusive'),
+        ('Entre 35 y 50 años inclusive'),
+        ('Mayores de 50 años')
 END
 GO
 
@@ -461,8 +478,6 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Rango_Etario_Agente
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente];
-
     INSERT INTO [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente](
         Rango_Detalle
     )
@@ -478,15 +493,13 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Estado_Propuesta
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Dim_Estado_Propuesta];
-
     INSERT INTO [NULL_POINTERS].[BI_Dim_Estado_Propuesta] (
         Estado_Propuesta_Detalle
     )
     SELECT DISTINCT 
         Estado_Propuesta_Descripcion
     FROM [NULL_POINTERS].[Estado_Propuesta]
-    WHERE Estado_Propuesta_Descripcion IS NOT NULL;
+    WHERE Estado_Propuesta_Descripcion IS NOT NULL
 END
 GO
 
@@ -497,8 +510,6 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Hechos_Solicitud
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Hechos_Solicitud];
-
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Solicitud](
         Rango_Etario_Cliente_Id,
         Tiempo_Solicitud_Id,
@@ -527,7 +538,7 @@ BEGIN
         LEFT JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] DimRango
             ON DimRango.Rango_Detalle = (
                 CASE
-                    WHEN DATEDIFF(YEAR, C.Cliente_Fecha_Nac, GETDATE()) <= 25 THEN 'Menores de 25 años inclusive' --VERIFICAR AL MIGRAR TABLA
+                    WHEN DATEDIFF(YEAR, C.Cliente_Fecha_Nac, GETDATE()) <= 25 THEN 'Menores de 25 años inclusive'
                     WHEN DATEDIFF(YEAR, C.Cliente_Fecha_Nac, GETDATE()) BETWEEN 26 AND 35 THEN 'Entre 25 y 35 años inclusive'
                     WHEN DATEDIFF(YEAR, C.Cliente_Fecha_Nac, GETDATE()) BETWEEN 36 AND 50 THEN 'Entre 35 y 50 años inclusive'
                     ELSE 'Mayores de 50 años'
@@ -562,7 +573,7 @@ BEGIN
         TSol.Tiempo_Id,
         TIni.Tiempo_Id,
         TFin.Tiempo_Id,
-        DimTemp.Temporada_Id;
+        DimTemp.Temporada_Id
 END
 GO
 
@@ -571,14 +582,13 @@ GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Propuesta]
 AS
 BEGIN
-    TRUNCATE TABLE [NULL_POINTERS].[BI_Hechos_Propuesta];
-
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Propuesta](
         Rango_Etario_Agente_Id,
         Tiempo_Emision_Id,
         Tiempo_Vigencia_Hasta_Id,
         Tiempo_Desde_Id,
         Tiempo_Hasta_Id,
+        Tiempo_Solicitud_Id,
         Estado_Propuesta_Id,
         Propuesta_Subtotal,
         Propuesta_Descuento,
@@ -594,6 +604,7 @@ BEGIN
         TVig.Tiempo_Id,
         TDes.Tiempo_Id,
         THas.Tiempo_Id,
+        TSol.Tiempo_Id,
         DimEst.Estado_Propuesta_Id,
         SUM(P.Propuesta_Subtotal),
         SUM(P.Propuesta_Descuento),
@@ -621,19 +632,23 @@ BEGIN
     -- JOIN's a TIEMPO
     LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] TEmi
         ON TEmi.Año = YEAR(P.Propuesta_Fecha_Emision) 
-       AND TEmi.Mes = MONTH(P.Propuesta_Fecha_Emision)
+            AND TEmi.Mes = MONTH(P.Propuesta_Fecha_Emision)
 
     LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] TVig
         ON TVig.Año = YEAR(P.Propuesta_Vigencia_Hasta)
-       AND TVig.Mes = MONTH(P.Propuesta_Vigencia_Hasta)
+            AND TVig.Mes = MONTH(P.Propuesta_Vigencia_Hasta)
 
     LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] TDes
         ON TDes.Año = YEAR(P.Propuesta_Fecha_Desde) 
-       AND TDes.Mes = MONTH(P.Propuesta_Fecha_Desde)
+            AND TDes.Mes = MONTH(P.Propuesta_Fecha_Desde)
 
     LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] THas
         ON THas.Año = YEAR(P.Propuesta_Fecha_Hasta) 
-       AND THas.Mes = MONTH(P.Propuesta_Fecha_Hasta)
+            AND THas.Mes = MONTH(P.Propuesta_Fecha_Hasta)
+    
+    LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] TSol
+        ON TSol.Año = YEAR(S.Solicitud_Fecha_Solicitud)
+            AND TSol.Mes = MONTH(S.Solicitud_Fecha_Solicitud)
 
     GROUP BY
         DimRango.Rango_Etario_Agente_Id,
@@ -641,6 +656,99 @@ BEGIN
         TVig.Tiempo_Id,
         TDes.Tiempo_Id,
         THas.Tiempo_Id,
-        DimEst.Estado_Propuesta_Id;
+        TSol.Tiempo_Id,
+        DimEst.Estado_Propuesta_Id
 END
 GO
+
+
+-------------------- Creación de Vistas ---------------------------
+-- INDICADOR 3: Ranking de solicitudes por temporadas
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Ranking_Solicitudes_Temporada] AS
+SELECT 
+    T.Año,
+    DimTemp.Temporada_Detalle AS Temporada,
+    SUM(S.Solicitud_Cant) AS Cantidad_Solicitudes
+FROM [NULL_POINTERS].[BI_Hechos_Solicitud] S 
+    JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Solicitud_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Temporada] DimTemp ON S.Temporada_Id = DimTemp.Temporada_Id
+            JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] DimCli ON S.Rango_Etario_Cliente_Id = DimCli.Rango_Etario_Cliente_Id
+GROUP BY 
+    T.Año, 
+    DimTemp.Temporada_Detalle
+GO
+
+-- INDICADOR 4: Anticipación promedio de solicitudes
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Anticipacion_Promedio_Solicitudes] AS
+SELECT 
+    T.Cuatrimestre,
+    DimCli.Rango_Detalle AS Rango_Etario_Cliente,
+    CAST(SUM(S.Solicitud_Dias_Anticipacion) AS DECIMAL(18,2)) / SUM(S.Solicitud_Cant) AS Promedio_Dias_Anticipacion --Días totales acumulados dividido entre la cantidad de solicitudes del grupo
+FROM [NULL_POINTERS].[BI_Hechos_Solicitud] S
+    JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Solicitud_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] DimCli ON S.Rango_Etario_Cliente_Id = DimCli.Rango_Etario_Cliente_Id
+GROUP BY 
+    T.Cuatrimestre,
+    DimCli.Rango_Detalle
+GO
+
+-- INDICADOR 5: Tasa de aceptación de propuestas
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Tasa_Aceptacion_Propuestas] AS
+SELECT 
+    T.Cuatrimestre,
+    (
+        CAST(SUM(CASE WHEN DimEst.Estado_Propuesta_Detalle = 'Aceptada' THEN P.Propuesta_Cant ELSE 0 END) AS DECIMAL(18,2)) 
+        / SUM(P.Propuesta_Cant)
+    ) * 100 AS Tasa_Aceptacion_Porcentaje --Sumamos las cantidades de propuestas con estado 'Aceptada' y dividimos por el total
+FROM [NULL_POINTERS].[BI_Hechos_Propuesta] P
+    JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON P.Tiempo_Emision_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Estado_Propuesta] DimEst ON P.Estado_Propuesta_Id = DimEst.Estado_Propuesta_Id
+GROUP BY 
+    T.Cuatrimestre
+GO
+
+-- INDICADOR 6: Cotización promedio por temporada
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Cotizacion_Promedio_Temporada] AS
+SELECT 
+    T.Año,
+    DimTemp.Temporada_Detalle AS Temporada,
+    SUM(S.Solicitud_Presupuesto_Estimado) / SUM(S.Solicitud_Cant) AS Importe_Cotizacion_Promedio
+FROM [NULL_POINTERS].[BI_Hechos_Solicitud] S
+    JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Inicio_Tentativo_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Temporada] DimTemp ON S.Temporada_Id = DimTemp.Temporada_Id
+GROUP BY 
+    T.Año, 
+    DimTemp.Temporada_Detalle
+GO
+
+-- INDICADOR 7: Tiempo promedio de respuesta
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Tiempo_Promedio_Respuesta] AS
+SELECT 
+    T.Año,
+    T.Mes,
+    DimAg.Rango_Detalle AS Rango_Etario_Agente,
+    CAST(SUM(P.Propuesta_Tiempo_Respuesta_Dias) AS DECIMAL(18,2)) / SUM(P.Propuesta_Cant) AS Promedio_Dias_Respuesta 
+FROM [NULL_POINTERS].[BI_Hechos_Propuesta] P
+    JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON P.Tiempo_Solicitud_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente] DimAg ON P.Rango_Etario_Agente_Id = DimAg.Rango_Etario_Agente_Id
+GROUP BY 
+    T.Año, 
+    T.Mes, 
+    DimAg.Rango_Detalle
+GO
+
+-- INDICADOR 8: Desvío de presupuesto
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Desvio_Presupuesto] AS
+SELECT 
+    SUM(P.Propuesta_Desvio_Presupuesto) / SUM(P.Propuesta_Cant) AS Desvio_Presupuestario_Promedio
+FROM [NULL_POINTERS].[BI_Hechos_Propuesta] P
+GO
+
+
+-------------------- Ejecución de Procedures ---------------------------
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Tiempo];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Temporada];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Rango_Etario_Agente];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Estado_Propuesta];
+EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud];
+EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Propuesta];
