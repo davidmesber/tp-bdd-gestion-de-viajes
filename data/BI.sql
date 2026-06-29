@@ -286,15 +286,15 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Tiempo
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Dim_Tiempo]
-        (
+    (
         Año,
         Cuatrimestre,
         Mes
-        )
+    )
 
     --VUELO
     --Fecha Salida
-                                                                SELECT
+        SELECT
             YEAR(Vuelo_Fecha_Salida),
             CEILING(MONTH(Vuelo_Fecha_Salida)/4.0),
             MONTH(Vuelo_Fecha_Salida)
@@ -314,7 +314,7 @@ BEGIN
     UNION
 
 
-        --SOLICITUD
+    --SOLICITUD
         --Fecha Solicitud
         SELECT
             YEAR(Solicitud_Fecha_Solicitud),
@@ -346,7 +346,7 @@ BEGIN
     UNION
 
 
-        --PROPUESTA
+    --PROPUESTA
         --Fecha Emision
         SELECT
             YEAR(Propuesta_Fecha_Emision),
@@ -378,7 +378,7 @@ BEGIN
     UNION
 
 
-        --DETALLE PROPUESTA HOSPEDAJE
+    --DETALLE PROPUESTA HOSPEDAJE
         --Fecha Desde
         SELECT
             YEAR(Detalle_Propuesta_Hospedaje_Fecha_Desde),
@@ -399,7 +399,7 @@ BEGIN
 
     UNION
 
-        --VENTA
+    --VENTA
         SELECT
             YEAR(Venta_Fecha_Venta),
             CEILING(MONTH(Venta_Fecha_Venta)/4.0),
@@ -410,7 +410,7 @@ BEGIN
     UNION
 
 
-        --DETALLE VENTA HOSPEDAJE
+    --DETALLE VENTA HOSPEDAJE
         --Fecha Desde
         SELECT
             YEAR(Detalle_Venta_Hospedaje_Fecha_Desde),
@@ -432,7 +432,7 @@ BEGIN
     UNION
 
 
-        --DETALLE VENTA EXCURSION
+    --DETALLE VENTA EXCURSION
         SELECT
             YEAR(Detalle_Venta_Excursion_Fecha_Reserva),
             CEILING(MONTH(Detalle_Venta_Excursion_Fecha_Reserva)/4.0),
@@ -443,7 +443,7 @@ BEGIN
     UNION
 
 
-        --ENCUESTA
+    --ENCUESTA
         SELECT
             YEAR(Encuesta_Fecha_Encuesta),
             CEILING(MONTH(Encuesta_Fecha_Encuesta)/4.0),
@@ -460,9 +460,9 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Temporada
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Dim_Temporada]
-        (
+    (
         Temporada_Detalle
-        )
+    )
     VALUES
         ('Verano'),
         ('Otoño'),
@@ -477,9 +477,9 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Rango_Etario_Cliente
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente]
-        (
+    (
         Rango_Detalle
-        )
+    )
     VALUES
         ('Menores de 25 años inclusive'),
         ('Entre 25 y 35 años inclusive'),
@@ -494,9 +494,9 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Rango_Etario_Agente
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente]
-        (
+    (
         Rango_Detalle
-        )
+    )
     VALUES
         ('Entre 25 y 35 años'),
         ('Entre 35 y 50 años'),
@@ -510,9 +510,9 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Estado_Propuesta
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Dim_Estado_Propuesta]
-        (
+    (
         Estado_Propuesta_Detalle
-        )
+    )
     SELECT DISTINCT
         Estado_Propuesta_Descripcion
     FROM [NULL_POINTERS].[Estado_Propuesta]
@@ -528,7 +528,7 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud]
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Solicitud]
-        (
+    (
         Rango_Etario_Cliente_Id,
         Tiempo_Solicitud_Id,
         Tiempo_Inicio_Tentativo_Id,
@@ -538,7 +538,7 @@ BEGIN
         Solicitud_Presupuesto_Estimado,
         Solicitud_Cant,
         Solicitud_Dias_Anticipacion
-        )
+    )
 
     SELECT
         DimRango.Rango_Etario_Cliente_Id,
@@ -602,7 +602,7 @@ CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Propuesta]
 AS
 BEGIN
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Propuesta]
-        (
+    (
         Rango_Etario_Agente_Id,
         Tiempo_Emision_Id,
         Tiempo_Vigencia_Hasta_Id,
@@ -616,7 +616,7 @@ BEGIN
         Propuesta_Cant,
         Propuesta_Tiempo_Respuesta_Dias,
         Propuesta_Desvio_Presupuesto
-        )
+    )
 
     SELECT
         DimRango.Rango_Etario_Agente_Id,
@@ -688,9 +688,9 @@ AS
 BEGIN
 
     INSERT INTO [NULL_POINTERS].[BI_Dim_Canal_Venta]
-        (
+    (
         Canal_Venta_Detalle
-        )
+    )
     SELECT DISTINCT
         Canal_Venta_Descripcion
     FROM [NULL_POINTERS].[Canal_Venta]
@@ -704,9 +704,9 @@ AS
 BEGIN
 
     INSERT INTO [NULL_POINTERS].[BI_Dim_Tipo_Servicio]
-        (
+    (
         Tipo_Detalle
-        )
+    )
     VALUES
         ('Venta Directa'),
         ('Propuesta a Medida')
@@ -719,7 +719,7 @@ AS
 BEGIN
 
     INSERT INTO [NULL_POINTERS].[BI_Hechos_Venta]
-        (
+    (
         Tiempo_Id,
         Rango_Etario_Cliente_Id,
         Canal_Venta_Id,
@@ -727,22 +727,15 @@ BEGIN
         Venta_Subtotal,
         Venta_Descuento,
         Venta_Importe_Total
-        )
+    )
 
     SELECT
-
         Tiempo.Tiempo_Id,
-
         Rango.Rango_Etario_Cliente_Id,
-
         Canal.Canal_Venta_Id,
-
         Tipo.Tipo_Servicio_Id,
-
         SUM(V.Venta_Subtotal),
-
         SUM(ISNULL(V.Venta_Descuento,0)),
-
         SUM(V.Venta_Importe_Total)
 
     FROM [NULL_POINTERS].[Venta] V
@@ -806,6 +799,70 @@ GO
 
 
 -------------------- Creación de Vistas ---------------------------
+-- INDICADOR 1: Ticket Promedio
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Ticket_Promedio]
+AS
+    SELECT
+        T.Año,
+        T.Mes,
+        R.Rango_Detalle,
+        C.Canal_Venta_Detalle,
+        CAST(SUM(H.Venta_Importe_Total) AS DECIMAL(18,2)) / COUNT(*) AS Ticket_Promedio
+
+    FROM [NULL_POINTERS].[BI_Hechos_Venta] H
+
+        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T
+        ON H.Tiempo_Id = T.Tiempo_Id
+
+        JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] R
+        ON H.Rango_Etario_Cliente_Id = R.Rango_Etario_Cliente_Id
+
+        JOIN [NULL_POINTERS].[BI_Dim_Canal_Venta] C
+        ON H.Canal_Venta_Id = C.Canal_Venta_Id
+
+    GROUP BY
+        T.Año,
+        T.Mes,
+        R.Rango_Detalle,
+        C.Canal_Venta_Detalle;
+GO
+
+-- INDICADOR 2: Distribución de Facturación
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Distribucion_Facturacion]
+AS
+    SELECT
+        T.Año,
+        T.Cuatrimestre,
+        TS.Tipo_Detalle,
+        CAST
+        (
+            SUM(H.Venta_Importe_Total) * 100.0
+            /
+            SUM(SUM(H.Venta_Importe_Total))
+            OVER
+            (
+                PARTITION BY
+                    T.Año,
+                    T.Cuatrimestre
+            )
+
+            AS DECIMAL(18,2)
+        ) AS Porcentaje_Facturacion
+
+    FROM [NULL_POINTERS].[BI_Hechos_Venta] H
+
+        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T
+        ON H.Tiempo_Id = T.Tiempo_Id
+
+        JOIN [NULL_POINTERS].[BI_Dim_Tipo_Servicio] TS
+        ON H.Tipo_Servicio_Id = TS.Tipo_Servicio_Id
+
+    GROUP BY
+        T.Año,
+        T.Cuatrimestre,
+        TS.Tipo_Detalle;
+GO
+
 -- INDICADOR 3: Ranking de solicitudes por temporadas
 CREATE OR ALTER VIEW [NULL_POINTERS].[v_Ranking_Solicitudes_Temporada]
 AS
@@ -843,7 +900,7 @@ CREATE OR ALTER VIEW [NULL_POINTERS].[v_Tasa_Aceptacion_Propuestas]
 AS
     SELECT
         T.Cuatrimestre,
-        (
+    (
         CAST(SUM(CASE WHEN DimEst.Estado_Propuesta_Detalle = 'Aceptada' THEN P.Propuesta_Cant ELSE 0 END) AS DECIMAL(18,2)) 
         / SUM(P.Propuesta_Cant)
     ) * 100 AS Tasa_Aceptacion_Porcentaje
@@ -895,89 +952,6 @@ AS
     FROM [NULL_POINTERS].[BI_Hechos_Propuesta] P
 GO
 
-CREATE OR ALTER VIEW [NULL_POINTERS].[v_Ticket_Promedio]
-AS
-
-    SELECT
-
-        T.Año,
-
-        T.Mes,
-
-        R.Rango_Detalle,
-
-        C.Canal_Venta_Detalle,
-
-        CAST(SUM(H.Venta_Importe_Total) AS DECIMAL(18,2))
-    /
-    COUNT(*) AS Ticket_Promedio
-
-    FROM [NULL_POINTERS].[BI_Hechos_Venta] H
-
-        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T
-        ON H.Tiempo_Id = T.Tiempo_Id
-
-        JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] R
-        ON H.Rango_Etario_Cliente_Id = R.Rango_Etario_Cliente_Id
-
-        JOIN [NULL_POINTERS].[BI_Dim_Canal_Venta] C
-        ON H.Canal_Venta_Id = C.Canal_Venta_Id
-
-    GROUP BY
-
-    T.Año,
-
-    T.Mes,
-
-    R.Rango_Detalle,
-
-    C.Canal_Venta_Detalle;
-GO
-
-
-CREATE OR ALTER VIEW [NULL_POINTERS].[v_Distribucion_Facturacion]
-AS
-
-    SELECT
-
-        T.Año,
-
-        T.Cuatrimestre,
-
-        TS.Tipo_Detalle,
-
-        CAST
-    (
-        SUM(H.Venta_Importe_Total) * 100.0
-        /
-        SUM(SUM(H.Venta_Importe_Total))
-        OVER
-        (
-            PARTITION BY
-                T.Año,
-                T.Cuatrimestre
-        )
-
-        AS DECIMAL(18,2)
-
-    ) AS Porcentaje_Facturacion
-
-    FROM [NULL_POINTERS].[BI_Hechos_Venta] H
-
-        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T
-        ON H.Tiempo_Id = T.Tiempo_Id
-
-        JOIN [NULL_POINTERS].[BI_Dim_Tipo_Servicio] TS
-        ON H.Tipo_Servicio_Id = TS.Tipo_Servicio_Id
-
-    GROUP BY
-
-    T.Año,
-
-    T.Cuatrimestre,
-
-    TS.Tipo_Detalle;
-GO
 
 -------------------- Ejecución de Procedures ---------------------------
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Tiempo];
