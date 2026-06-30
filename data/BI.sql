@@ -257,6 +257,7 @@ ALTER TABLE [NULL_POINTERS].[BI_Hechos_Propuesta]
 ADD CONSTRAINT FK_BI_Hechos_Propuesta_Estado_Propuesta
 FOREIGN KEY (Estado_Propuesta_Id) REFERENCES [NULL_POINTERS].[BI_Dim_Estado_Propuesta](Estado_Propuesta_Id);
 
+
 --Hechos_Encuesta
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Encuesta]
 ADD CONSTRAINT FK_BI_Hechos_Encuesta_Rango_Etario_Agente
@@ -345,7 +346,6 @@ BEGIN
 
     UNION
 
-
     --PROPUESTA
         --Fecha Emision
         SELECT
@@ -376,7 +376,6 @@ BEGIN
         WHERE Propuesta_Fecha_Hasta IS NOT NULL
 
     UNION
-
 
     --DETALLE PROPUESTA HOSPEDAJE
         --Fecha Desde
@@ -409,7 +408,6 @@ BEGIN
 
     UNION
 
-
     --DETALLE VENTA HOSPEDAJE
         --Fecha Desde
         SELECT
@@ -431,7 +429,6 @@ BEGIN
 
     UNION
 
-
     --DETALLE VENTA EXCURSION
         SELECT
             YEAR(Detalle_Venta_Excursion_Fecha_Reserva),
@@ -441,7 +438,6 @@ BEGIN
         WHERE Detalle_Venta_Excursion_Fecha_Reserva IS NOT NULL
 
     UNION
-
 
     --ENCUESTA
         SELECT
@@ -504,6 +500,35 @@ BEGIN
 END
 GO
 
+--Canal_Venta
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Canal_Venta
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[BI_Dim_Canal_Venta]
+    (
+        Canal_Venta_Detalle
+    )
+    SELECT DISTINCT
+        Canal_Venta_Descripcion
+    FROM [NULL_POINTERS].[Canal_Venta]
+    WHERE Canal_Venta_Descripcion IS NOT NULL;
+END
+GO
+
+--Tipo_Servicio
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Dim_Tipo_Servicio]
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[BI_Dim_Tipo_Servicio]
+    (
+        Tipo_Detalle
+    )
+    VALUES
+        ('Venta Directa'),
+        ('Propuesta a Medida')
+END
+GO
+
 --Estado_Propuesta
 GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Estado_Propuesta
@@ -520,8 +545,107 @@ BEGIN
 END
 GO
 
+--Aspecto
+GO
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Aspecto
+AS
+BEGIN
+    INSERT INTO [NULL_POINTERS].[BI_Dim_Aspecto]
+    (
+        Aspecto_Detalle
+    )
+    SELECT DISTINCT
+        Aspecto_Aspecto
+    FROM [NULL_POINTERS].[Aspecto]
+    WHERE Aspecto_Aspecto IS NOT NULL
+END
+GO
 
 ----------HECHOS-------------
+-- Tabla de Hechos de VENTA
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Venta]
+AS
+BEGIN
+
+    INSERT INTO [NULL_POINTERS].[BI_Hechos_Venta]
+    (
+        Tiempo_Id,
+        Rango_Etario_Cliente_Id,
+        Canal_Venta_Id,
+        Tipo_Servicio_Id,
+        Venta_Subtotal,
+        Venta_Descuento,
+        Venta_Importe_Total
+    )
+
+    SELECT
+        Tiempo.Tiempo_Id,
+        Rango.Rango_Etario_Cliente_Id,
+        Canal.Canal_Venta_Id,
+        Tipo.Tipo_Servicio_Id,
+        SUM(V.Venta_Subtotal),
+        SUM(ISNULL(V.Venta_Descuento,0)),
+        SUM(V.Venta_Importe_Total)
+
+    FROM [NULL_POINTERS].[Venta] V
+
+        JOIN [NULL_POINTERS].[Cliente] C
+        ON C.Cliente_Id = V.Cliente_Id
+
+        JOIN [NULL_POINTERS].[Canal_Venta] CV
+        ON CV.Canal_Venta_Id = V.Canal_Venta_Id
+
+        LEFT JOIN [NULL_POINTERS].[Venta_Propuesta] VP
+        ON VP.Venta_Nro_Venta = V.Venta_Nro_Venta
+
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] Tiempo
+        ON Tiempo.Año = YEAR(V.Venta_Fecha_Venta)
+            AND Tiempo.Mes = MONTH(V.Venta_Fecha_Venta)
+
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] Rango
+        ON Rango.Rango_Detalle =
+            (
+                CASE
+
+                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) <= 25
+                        THEN 'Menores de 25 años inclusive'
+
+                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) BETWEEN 26 AND 35
+                        THEN 'Entre 25 y 35 años inclusive'
+
+                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) BETWEEN 36 AND 50
+                        THEN 'Entre 35 y 50 años inclusive'
+
+                    ELSE 'Mayores de 50 años'
+
+                END
+            )
+
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Canal_Venta] Canal
+        ON Canal.Canal_Venta_Detalle = CV.Canal_Venta_Descripcion
+
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Tipo_Servicio] Tipo
+        ON Tipo.Tipo_Detalle =
+            (
+                CASE
+
+                    WHEN VP.Propuesta_Nro_Propuesta IS NULL
+                        THEN 'Venta Directa'
+
+                    ELSE 'Propuesta a Medida'
+
+                END
+            )
+
+    GROUP BY
+        Tiempo.Tiempo_Id,
+        Rango.Rango_Etario_Cliente_Id,
+        Canal.Canal_Venta_Id,
+        Tipo.Tipo_Servicio_Id
+
+END
+GO
+
 -- Tabla de Hechos de SOLICITUD
 GO
 CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud]
@@ -682,118 +806,43 @@ BEGIN
 END
 GO
 
-
-CREATE OR ALTER PROCEDURE [NULL_POINTERS].BI_Migrar_Dim_Canal_Venta
+-- Tabla de Hechos de ENCUESTA
+CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Encuesta]
 AS
 BEGIN
-
-    INSERT INTO [NULL_POINTERS].[BI_Dim_Canal_Venta]
+    INSERT INTO [NULL_POINTERS].[BI_Hechos_Encuesta]
     (
-        Canal_Venta_Detalle
-    )
-    SELECT DISTINCT
-        Canal_Venta_Descripcion
-    FROM [NULL_POINTERS].[Canal_Venta]
-    WHERE Canal_Venta_Descripcion IS NOT NULL;
-
-END
-GO
-
-CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Dim_Tipo_Servicio]
-AS
-BEGIN
-
-    INSERT INTO [NULL_POINTERS].[BI_Dim_Tipo_Servicio]
-    (
-        Tipo_Detalle
-    )
-    VALUES
-        ('Venta Directa'),
-        ('Propuesta a Medida')
-
-END
-GO
-
-CREATE OR ALTER PROCEDURE [NULL_POINTERS].[BI_Migrar_Hechos_Venta]
-AS
-BEGIN
-
-    INSERT INTO [NULL_POINTERS].[BI_Hechos_Venta]
-    (
+        Rango_Etario_Agente_Id,
         Tiempo_Id,
-        Rango_Etario_Cliente_Id,
-        Canal_Venta_Id,
-        Tipo_Servicio_Id,
-        Venta_Subtotal,
-        Venta_Descuento,
-        Venta_Importe_Total
+        Aspecto_Id,
+        Encuesta_Puntaje
     )
 
     SELECT
-        Tiempo.Tiempo_Id,
-        Rango.Rango_Etario_Cliente_Id,
-        Canal.Canal_Venta_Id,
-        Tipo.Tipo_Servicio_Id,
-        SUM(V.Venta_Subtotal),
-        SUM(ISNULL(V.Venta_Descuento,0)),
-        SUM(V.Venta_Importe_Total)
+        DimRango.Rango_Etario_Agente_Id,
+        T.Tiempo_Id,
+        DimAsp.Aspecto_Id,
+        DE.Detalle_Encuesta_Puntaje
+    FROM [NULL_POINTERS].[Detalle_Encuesta] DE
+        JOIN [NULL_POINTERS].[Encuesta] E ON DE.Encuesta_Codigo_Encuesta = E.Encuesta_Codigo_Encuesta
+        
+        JOIN [NULL_POINTERS].[Agente] A ON E.Agente_Legajo = A.Agente_Legajo 
+        
+        JOIN [NULL_POINTERS].[Aspecto] Asp ON DE.Aspecto_Id = Asp.Aspecto_Id
+    
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente] DimRango
+            ON DimRango.Rango_Detalle = CASE
+                WHEN DATEDIFF(YEAR, A.Agente_Fecha_Nac, GETDATE()) BETWEEN 25 AND 35 THEN 'Entre 25 y 35 años'
+                WHEN DATEDIFF(YEAR, A.Agente_Fecha_Nac, GETDATE()) BETWEEN 36 AND 50 THEN 'Entre 35 y 50 años'
+                ELSE 'Mayores de 50 años'
+            END
 
-    FROM [NULL_POINTERS].[Venta] V
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T
+            ON T.Año = YEAR(E.Encuesta_Fecha_Encuesta) 
+           AND T.Mes = MONTH(E.Encuesta_Fecha_Encuesta)
 
-        JOIN [NULL_POINTERS].[Cliente] C
-        ON C.Cliente_Id = V.Cliente_Id
-
-        JOIN [NULL_POINTERS].[Canal_Venta] CV
-        ON CV.Canal_Venta_Id = V.Canal_Venta_Id
-
-        LEFT JOIN [NULL_POINTERS].[Venta_Propuesta] VP
-        ON VP.Venta_Nro_Venta = V.Venta_Nro_Venta
-
-        LEFT JOIN [NULL_POINTERS].[BI_Dim_Tiempo] Tiempo
-        ON Tiempo.Año = YEAR(V.Venta_Fecha_Venta)
-            AND Tiempo.Mes = MONTH(V.Venta_Fecha_Venta)
-
-        LEFT JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] Rango
-        ON Rango.Rango_Detalle =
-            (
-                CASE
-
-                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) <= 25
-                        THEN 'Menores de 25 años inclusive'
-
-                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) BETWEEN 26 AND 35
-                        THEN 'Entre 25 y 35 años inclusive'
-
-                    WHEN DATEDIFF(YEAR,C.Cliente_Fecha_Nac,GETDATE()) BETWEEN 36 AND 50
-                        THEN 'Entre 35 y 50 años inclusive'
-
-                    ELSE 'Mayores de 50 años'
-
-                END
-            )
-
-        LEFT JOIN [NULL_POINTERS].[BI_Dim_Canal_Venta] Canal
-        ON Canal.Canal_Venta_Detalle = CV.Canal_Venta_Descripcion
-
-        LEFT JOIN [NULL_POINTERS].[BI_Dim_Tipo_Servicio] Tipo
-        ON Tipo.Tipo_Detalle =
-            (
-                CASE
-
-                    WHEN VP.Propuesta_Nro_Propuesta IS NULL
-                        THEN 'Venta Directa'
-
-                    ELSE 'Propuesta a Medida'
-
-                END
-            )
-
-    GROUP BY
-        Tiempo.Tiempo_Id,
-        Rango.Rango_Etario_Cliente_Id,
-        Canal.Canal_Venta_Id,
-        Tipo.Tipo_Servicio_Id
-
+        LEFT JOIN [NULL_POINTERS].[BI_Dim_Aspecto] DimAsp
+            ON DimAsp.Aspecto_Detalle = Asp.Aspecto_Aspecto;
 END
 GO
 
@@ -869,14 +918,16 @@ AS
     SELECT
         T.Año,
         DimTemp.Temporada_Detalle AS Temporada,
+        DimCli.Rango_Detalle AS Rango_Etario_Cliente,
         SUM(S.Solicitud_Cant) AS Cantidad_Solicitudes
     FROM [NULL_POINTERS].[BI_Hechos_Solicitud] S
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Solicitud_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Temporada] DimTemp ON S.Temporada_Id = DimTemp.Temporada_Id
         JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] DimCli ON S.Rango_Etario_Cliente_Id = DimCli.Rango_Etario_Cliente_Id
     GROUP BY 
-    T.Año, 
-    DimTemp.Temporada_Detalle
+        T.Año, 
+        DimTemp.Temporada_Detalle,
+        DimCli.Rango_Detalle
 GO
 
 -- INDICADOR 4: Anticipación promedio de solicitudes
@@ -884,6 +935,7 @@ CREATE OR ALTER VIEW [NULL_POINTERS].[v_Anticipacion_Promedio_Solicitudes]
 AS
     SELECT
         T.Cuatrimestre,
+        T.Año,
         DimCli.Rango_Detalle AS Rango_Etario_Cliente,
         CAST(SUM(S.Solicitud_Dias_Anticipacion) AS DECIMAL(18,2)) / SUM(S.Solicitud_Cant) AS Promedio_Dias_Anticipacion
     --Días totales acumulados dividido entre la cantidad de solicitudes del grupo
@@ -891,8 +943,9 @@ AS
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Solicitud_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Cliente] DimCli ON S.Rango_Etario_Cliente_Id = DimCli.Rango_Etario_Cliente_Id
     GROUP BY 
-    T.Cuatrimestre,
-    DimCli.Rango_Detalle
+        T.Cuatrimestre,
+        T.Año,
+        DimCli.Rango_Detalle
 GO
 
 -- INDICADOR 5: Tasa de aceptación de propuestas
@@ -900,6 +953,7 @@ CREATE OR ALTER VIEW [NULL_POINTERS].[v_Tasa_Aceptacion_Propuestas]
 AS
     SELECT
         T.Cuatrimestre,
+        T.Año,
     (
         CAST(SUM(CASE WHEN DimEst.Estado_Propuesta_Detalle = 'Aceptada' THEN P.Propuesta_Cant ELSE 0 END) AS DECIMAL(18,2)) 
         / SUM(P.Propuesta_Cant)
@@ -909,7 +963,8 @@ AS
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON P.Tiempo_Emision_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Estado_Propuesta] DimEst ON P.Estado_Propuesta_Id = DimEst.Estado_Propuesta_Id
     GROUP BY 
-    T.Cuatrimestre
+        T.Cuatrimestre,
+        T.Año
 GO
 
 -- INDICADOR 6: Cotización promedio por temporada
@@ -923,8 +978,8 @@ AS
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON S.Tiempo_Inicio_Tentativo_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Temporada] DimTemp ON S.Temporada_Id = DimTemp.Temporada_Id
     GROUP BY 
-    T.Año, 
-    DimTemp.Temporada_Detalle
+        T.Año, 
+        DimTemp.Temporada_Detalle
 GO
 
 -- INDICADOR 7: Tiempo promedio de respuesta
@@ -939,9 +994,9 @@ AS
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON P.Tiempo_Solicitud_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente] DimAg ON P.Rango_Etario_Agente_Id = DimAg.Rango_Etario_Agente_Id
     GROUP BY 
-    T.Año, 
-    T.Mes, 
-    DimAg.Rango_Detalle
+        T.Año, 
+        T.Mes, 
+        DimAg.Rango_Detalle
 GO
 
 -- INDICADOR 8: Desvío de presupuesto
@@ -952,14 +1007,51 @@ AS
     FROM [NULL_POINTERS].[BI_Hechos_Propuesta] P
 GO
 
+-- INDICADOR 9: Ranking de Aspectos mejor y peor valorados
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Ranking_Aspectos] 
+AS
+    SELECT 
+        T.Año,
+        T.Cuatrimestre,
+        DimAsp.Aspecto_Detalle AS Aspecto,
+        CAST(AVG(CAST(E.Encuesta_Puntaje AS DECIMAL(18,2))) AS DECIMAL(18,2)) AS Puntaje_Promedio
+    FROM [NULL_POINTERS].[BI_Hechos_Encuesta] E
+        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON E.Tiempo_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Aspecto] DimAsp ON E.Aspecto_Id = DimAsp.Aspecto_Id
+    GROUP BY 
+        T.Año, 
+        T.Cuatrimestre, 
+        DimAsp.Aspecto_Detalle;
+GO
+
+-- INDICADOR 10: Satisfacción promedio por Agente
+CREATE OR ALTER VIEW [NULL_POINTERS].[v_Satisfaccion_Agente] 
+AS
+    SELECT 
+        T.Año,
+        T.Mes,
+        DimAg.Rango_Detalle AS Rango_Etario_Agente,
+        CAST(AVG(CAST(E.Encuesta_Puntaje AS DECIMAL(18,2))) AS DECIMAL(18,2)) AS Satisfaccion_Promedio
+    FROM [NULL_POINTERS].[BI_Hechos_Encuesta] E
+        JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON E.Tiempo_Id = T.Tiempo_Id
+        JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente] DimAg ON E.Rango_Etario_Agente_Id = DimAg.Rango_Etario_Agente_Id
+    GROUP BY 
+        T.Año, 
+        T.Mes, 
+        DimAg.Rango_Detalle;
+GO
+
 
 -------------------- Ejecución de Procedures ---------------------------
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Tiempo];
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Temporada];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Rango_Etario_Cliente];
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Rango_Etario_Agente];
-EXEC [NULL_POINTERS].[BI_Migrar_Dim_Estado_Propuesta];
-EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud];
-EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Propuesta];
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Canal_Venta];
 EXEC [NULL_POINTERS].[BI_Migrar_Dim_Tipo_Servicio];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Estado_Propuesta];
+EXEC [NULL_POINTERS].[BI_Migrar_Dim_Aspecto];
 EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Venta];
+EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Solicitud];
+EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Propuesta];
+EXEC [NULL_POINTERS].[BI_Migrar_Hechos_Encuesta];
