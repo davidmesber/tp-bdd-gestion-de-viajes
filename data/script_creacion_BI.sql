@@ -78,11 +78,10 @@ GO
 --Venta
 CREATE TABLE [NULL_POINTERS].[BI_Hechos_Venta]
 (
-    Hechos_Venta_Id BIGINT IDENTITY(1,1) NOT NULL,
-    Tiempo_Id BIGINT,
-    Rango_Etario_Cliente_Id BIGINT,
-    Canal_Venta_Id BIGINT,
-    Tipo_Servicio_Id BIGINT,
+    Tiempo_Id BIGINT NOT NULL,
+    Rango_Etario_Cliente_Id BIGINT NOT NULL,
+    Canal_Venta_Id BIGINT NOT NULL,
+    Tipo_Servicio_Id BIGINT NOT NULL,
     Venta_Subtotal DECIMAL(18,2),
     Venta_Descuento DECIMAL(18,2),
     Venta_Importe_Total DECIMAL(18,2)
@@ -92,12 +91,11 @@ GO
 --Solicitud
 CREATE TABLE [NULL_POINTERS].[BI_Hechos_Solicitud]
 (
-    Hechos_Solicitud_Id BIGINT IDENTITY(1,1) NOT NULL,
-    Rango_Etario_Cliente_Id BIGINT,
-    Tiempo_Solicitud_Id BIGINT,
-    Tiempo_Inicio_Tentativo_Id BIGINT,
-    Tiempo_Fin_Tentativo_Id BIGINT,
-    Temporada_Id BIGINT,
+    Rango_Etario_Cliente_Id BIGINT NOT NULL,
+    Tiempo_Solicitud_Id BIGINT NOT NULL,
+    Tiempo_Inicio_Tentativo_Id BIGINT NOT NULL,
+    Tiempo_Fin_Tentativo_Id BIGINT NOT NULL,
+    Temporada_Id BIGINT NOT NULL,
     Solicitud_Cant_Pax INT,
     Solicitud_Presupuesto_Estimado DECIMAL(18,2),
     Solicitud_Cant INT,
@@ -108,14 +106,13 @@ GO
 --Propuesta
 CREATE TABLE [NULL_POINTERS].[BI_Hechos_Propuesta]
 (
-    Hechos_Propuesta_Id BIGINT IDENTITY(1,1) NOT NULL,
-    Rango_Etario_Agente_Id BIGINT,
-    Tiempo_Emision_Id BIGINT,
-    Tiempo_Vigencia_Hasta_Id BIGINT,
-    Tiempo_Desde_Id BIGINT,
-    Tiempo_Hasta_Id BIGINT,
-    Tiempo_Solicitud_Id BIGINT,
-    Estado_Propuesta_Id BIGINT,
+    Rango_Etario_Agente_Id BIGINT NOT NULL,
+    Tiempo_Emision_Id BIGINT NOT NULL,
+    Tiempo_Vigencia_Hasta_Id BIGINT NOT NULL,
+    Tiempo_Desde_Id BIGINT NOT NULL,
+    Tiempo_Hasta_Id BIGINT NOT NULL,
+    Tiempo_Solicitud_Id BIGINT NOT NULL,
+    Estado_Propuesta_Id BIGINT NOT NULL,
     Propuesta_Subtotal DECIMAL(18,2),
     Propuesta_Descuento DECIMAL(18,2),
     Propuesta_Importe_Total DECIMAL(18,2),
@@ -128,11 +125,11 @@ GO
 --Encuesta
 CREATE TABLE [NULL_POINTERS].[BI_Hechos_Encuesta]
 (
-    Hechos_Encuesta_Id BIGINT IDENTITY(1,1) NOT NULL,
-    Rango_Etario_Agente_Id BIGINT,
-    Tiempo_Id BIGINT,
-    Aspecto_Id BIGINT,
-    Encuesta_Puntaje INT
+    Rango_Etario_Agente_Id BIGINT NOT NULL,
+    Tiempo_Id BIGINT NOT NULL,
+    Aspecto_Id BIGINT NOT NULL,
+    Puntaje_Promedio DECIMAL(18,2),
+    Cantidad_Encuestas INT
 ) ON [PRIMARY];
 GO
 
@@ -172,19 +169,19 @@ ADD CONSTRAINT PK_BI_Dim_Aspecto PRIMARY KEY (Aspecto_Id);
 
 --Hechos_Venta
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Venta]
-ADD CONSTRAINT PK_BI_Hechos_Venta PRIMARY KEY (Hechos_Venta_Id);
+ADD CONSTRAINT PK_BI_Hechos_Venta PRIMARY KEY (Tiempo_id, Rango_Etario_Cliente_Id, Canal_Venta_Id, Tipo_Servicio_Id);
 
 --Hechos_Solicitud
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Solicitud]
-ADD CONSTRAINT PK_BI_Hechos_Solicitud PRIMARY KEY (Hechos_Solicitud_Id);
+ADD CONSTRAINT PK_BI_Hechos_Solicitud PRIMARY KEY (Rango_Etario_Cliente_Id, Tiempo_Solicitud_Id, Tiempo_Inicio_Tentativo_Id, Tiempo_Fin_Tentativo_Id, Temporada_Id);
 
 --Hechos_Propuesta
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Propuesta]
-ADD CONSTRAINT PK_BI_Hechos_Propuesta PRIMARY KEY (Hechos_Propuesta_Id);
+ADD CONSTRAINT PK_BI_Hechos_Propuesta PRIMARY KEY (Rango_Etario_Agente_Id, Tiempo_Emision_Id, Tiempo_Vigencia_Hasta_Id, Tiempo_Desde_Id, Tiempo_Hasta_Id, Tiempo_Solicitud_Id, Estado_Propuesta_Id);
 
 --Hechos_Encuesta
 ALTER TABLE [NULL_POINTERS].[BI_Hechos_Encuesta]
-ADD CONSTRAINT PK_BI_Hechos_Encuesta PRIMARY KEY (Hechos_Encuesta_Id);
+ADD CONSTRAINT PK_BI_Hechos_Encuesta PRIMARY KEY (Rango_Etario_Agente_Id, Tiempo_Id, Aspecto_Id);
 
 
 -------------------- Creación de Foreign Keys (FK) ---------------------------
@@ -815,14 +812,16 @@ BEGIN
         Rango_Etario_Agente_Id,
         Tiempo_Id,
         Aspecto_Id,
-        Encuesta_Puntaje
+        Puntaje_Promedio,
+        Cantidad_Encuestas
     )
 
     SELECT
         DimRango.Rango_Etario_Agente_Id,
         T.Tiempo_Id,
         DimAsp.Aspecto_Id,
-        DE.Detalle_Encuesta_Puntaje
+        CAST(AVG(CAST(DE.Detalle_Encuesta_Puntaje AS DECIMAL(18,2))) AS DECIMAL(18,2)),
+        COUNT(*)
     FROM [NULL_POINTERS].[Detalle_Encuesta] DE
         JOIN [NULL_POINTERS].[Encuesta] E ON DE.Encuesta_Codigo_Encuesta = E.Encuesta_Codigo_Encuesta
         
@@ -842,7 +841,12 @@ BEGIN
            AND T.Mes = MONTH(E.Encuesta_Fecha_Encuesta)
 
         LEFT JOIN [NULL_POINTERS].[BI_Dim_Aspecto] DimAsp
-            ON DimAsp.Aspecto_Detalle = Asp.Aspecto_Aspecto;
+            ON DimAsp.Aspecto_Detalle = Asp.Aspecto_Aspecto
+
+        GROUP BY
+            DimRango.Rango_Etario_Agente_Id,
+            T.Tiempo_Id,
+            DimAsp.Aspecto_Id;
 END
 GO
 
@@ -1014,7 +1018,7 @@ AS
         T.Año,
         T.Cuatrimestre,
         DimAsp.Aspecto_Detalle AS Aspecto,
-        CAST(AVG(CAST(E.Encuesta_Puntaje AS DECIMAL(18,2))) AS DECIMAL(18,2)) AS Puntaje_Promedio
+        CAST(SUM(E.Puntaje_Promedio * E.Cantidad_Encuestas) / SUM(E.Cantidad_Encuestas) AS DECIMAL(18,2)) AS Puntaje_Promedio
     FROM [NULL_POINTERS].[BI_Hechos_Encuesta] E
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON E.Tiempo_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Aspecto] DimAsp ON E.Aspecto_Id = DimAsp.Aspecto_Id
@@ -1031,7 +1035,7 @@ AS
         T.Año,
         T.Mes,
         DimAg.Rango_Detalle AS Rango_Etario_Agente,
-        CAST(AVG(CAST(E.Encuesta_Puntaje AS DECIMAL(18,2))) AS DECIMAL(18,2)) AS Satisfaccion_Promedio
+        CAST(SUM(E.Puntaje_Promedio * E.Cantidad_Encuestas) / SUM(E.Cantidad_Encuestas) AS DECIMAL(18,2)) AS Satisfaccion_Promedio
     FROM [NULL_POINTERS].[BI_Hechos_Encuesta] E
         JOIN [NULL_POINTERS].[BI_Dim_Tiempo] T ON E.Tiempo_Id = T.Tiempo_Id
         JOIN [NULL_POINTERS].[BI_Dim_Rango_Etario_Agente] DimAg ON E.Rango_Etario_Agente_Id = DimAg.Rango_Etario_Agente_Id
